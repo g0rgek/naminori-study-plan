@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учебные планы · концепт для Naminori</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEEEF3; --card:#fafafc; --tile:#ffffff; --control:#e3e3e8;
+  --text-1:#0a0a0b; --text-2:#3c3c40; --text-3:#5a5a5e;
+  --line:#e3e3e8; --line-strong:#c8c8cd;
+  --accent:#ff6b47; --accent-hover:#f05a36; --accent-text:#c02f00;
+  --info:#0054ad; --warning:#7f6100; --success:#007455; --danger:#bf2d37;
+  --n5:#74b56a; --n4:#4cb3a4; --n3:#6f99e0; --n2:#a585d8; --n1:#e8714d;
+  --r-card:20px; --r-tile:14px; --r-btn:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text-1);
+  font:15px/1.55 "Inter","Noto Sans JP","Roboto",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.jp{font-family:"Noto Sans JP","Roboto",sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit;cursor:pointer}
+
+/* ---------- app bar ---------- */
+.app-bar{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.app-bar-in{
+  max-width:1080px;margin:0 auto;padding:0 20px;height:58px;
+  display:flex;align-items:center;gap:22px;
+}
+.logo{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.logo .jp{font-size:14px;color:var(--text-3);font-weight:500}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a{
+  padding:7px 12px;border-radius:10px;font-size:14px;color:var(--text-2);font-weight:500;
+  transition:.15s;
+}
+.nav a:hover{color:var(--text-1);background:var(--control)}
+.concept-badge{
+  margin-left:auto;white-space:nowrap;
+  font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;
+  color:var(--info);
+  background:color-mix(in srgb, var(--info) 12%, transparent);
+  border:1px solid color-mix(in srgb, var(--info) 35%, transparent);
+}
+
+/* ---------- layout ---------- */
+.page{max-width:1080px;margin:0 auto;padding:34px 20px 70px;display:flex;flex-direction:column;gap:26px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+  transition:border-color .15s;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:700;padding:3.5px 11px;border-radius:999px;
+  border:1px solid var(--line-strong);color:var(--text-2);background:var(--tile);
+  white-space:nowrap;
+}
+.chip.lvl{
+  color:color-mix(in srgb, var(--lvl) 55%, var(--text-1));
+  background:color-mix(in srgb, var(--lvl) 14%, transparent);
+  border-color:color-mix(in srgb, var(--lvl) 40%, transparent);
+}
+.chip .jp{font-weight:700}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.25fr .9fr;gap:22px;align-items:stretch}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.crumb{font-size:13px;font-weight:700;color:var(--accent-text);letter-spacing:.02em;margin-bottom:10px}
+.hero h1{font-size:40px;line-height:1.12;letter-spacing:-.03em;font-weight:800}
+.hero .lead{margin-top:14px;font-size:16.5px;color:var(--text-2);max-width:34em}
+.hero-actions{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border-radius:var(--r-btn);
+  padding:11px 20px;font-weight:700;font-size:15px;border:1px solid transparent;transition:.15s;
+}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn.ghost{border-color:var(--line-strong);color:var(--text-1);background:var(--tile)}
+.btn.ghost:hover{border-color:color-mix(in srgb, var(--accent) 50%, var(--line))}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.plan-card{padding:24px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.plan-card::after{
+  content:"勉強計画";position:absolute;right:14px;top:6px;
+  font-family:"Noto Sans JP";font-weight:900;font-size:44px;line-height:1;
+  color:color-mix(in srgb, var(--accent) 9%, transparent);pointer-events:none;
+}
+.plan-card .tags{display:flex;gap:8px;flex-wrap:wrap}
+.plan-card h3{font-size:22px;letter-spacing:-.02em}
+.plan-card .sub{color:var(--text-2);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{
+  background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  padding:9px 6px;text-align:center;
+}
+.stat b{display:block;font-size:17px;letter-spacing:-.02em}
+.stat span{font-size:11px;color:var(--text-3)}
+.progress-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-3)}
+.progress{flex:1;height:8px;border-radius:999px;background:var(--control);overflow:hidden}
+.progress i{
+  display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg, var(--accent), #ff9a6b);transition:width .35s;
+}
+.reset{background:none;border:none;color:var(--text-3);font-size:12.5px;padding:2px 4px;text-decoration:underline dotted}
+.reset:hover{color:var(--danger)}
+
+/* ---------- routine ---------- */
+.routine{padding:18px 20px}
+.routine h2{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.routine h2 .jp{color:var(--text-3);font-weight:500;font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media (max-width:860px){.steps{grid-template-columns:repeat(2,1fr)}}
+.step{
+  background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:3px;
+}
+.step b{font-size:13.5px}
+.step span{font-size:12px;color:var(--text-3)}
+.step .n{
+  font-size:11px;font-weight:800;color:var(--accent-text);
+  background:color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius:6px;padding:1px 7px;width:fit-content;
+}
+
+/* ---------- weeks ---------- */
+.weeks-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.weeks-head h2{font-size:24px;letter-spacing:-.02em}
+.weeks-head .hint{color:var(--text-3);font-size:13.5px}
+.toggle-all{background:none;border:none;font-size:13px;font-weight:600;color:var(--accent-text);padding:4px 8px}
+.toggle-all:hover{text-decoration:underline}
+
+.week{display:flex;flex-direction:column;gap:10px}
+.week-head-btn{
+  width:100%;text-align:left;display:flex;align-items:center;gap:16px;
+  padding:16px 20px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-card);transition:.15s;
+}
+.week-head-btn:hover{border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.week-num{
+  font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent-text);background:color-mix(in srgb, var(--accent) 12%, transparent);
+  padding:4px 10px;border-radius:999px;white-space:nowrap;
+}
+.week-title{flex:1;min-width:0}
+.week-title h3{font-size:17.5px;letter-spacing:-.01em}
+.week-title .meta{margin-top:5px;display:flex;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--text-3)}
+.week-right{display:flex;align-items:center;gap:12px}
+.week-progress{font-size:12.5px;color:var(--text-3);white-space:nowrap}
+.chev{transition:.2s;color:var(--text-3)}
+.week.closed .chev{transform:rotate(-90deg)}
+.week-days-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
+.week.closed .week-days-wrap{grid-template-rows:0fr}
+.week-days-clip{overflow:hidden;min-height:0}
+.week-days{display:flex;flex-direction:column;gap:9px;padding:12px 2px 4px}
+
+/* ---------- day card ---------- */
+.day{
+  background:var(--tile);border:1px solid var(--line);border-radius:var(--r-tile);
+  padding:14px 16px;display:flex;flex-direction:column;gap:12px;transition:.15s;
+}
+.day:hover{border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.day.done{opacity:.55}
+.day.done .day-title h4{text-decoration:line-through;color:var(--text-3)}
+.day-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.day-title{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.day-title h4{font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
+.day-badges{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.day-body{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+@media (max-width:760px){.day-body{grid-template-columns:1fr}}
+.g-list{display:flex;flex-direction:column;gap:6px}
+.g-item{
+  display:flex;align-items:center;gap:12px;padding:9px 12px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;transition:.15s;
+}
+.g-item:hover{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));transform:translateY(-1px)}
+.g-item .f{font-size:16.5px;font-weight:500;white-space:nowrap}
+.g-item .m{flex:1;font-size:13px;color:var(--text-2);min-width:0}
+.side{display:flex;flex-direction:column;gap:9px;justify-content:flex-start}
+.day-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cd-link{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;
+  border:1px dashed var(--line-strong);border-radius:12px;
+  font-size:13px;font-weight:600;color:var(--accent-text);transition:.15s;
+}
+.cd-link:hover{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 6%, transparent)}
+.cd-link .jp{color:var(--text-3);font-weight:400}
+.kj-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kj-row .lbl{font-size:12px;color:var(--text-3);margin-right:2px}
+.kj{
+  width:38px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;transition:.15s;
+}
+.kj b{font-size:17px;font-weight:700;line-height:1.1}
+.kj:hover{border-color:var(--n5);background:color-mix(in srgb, var(--n5) 8%, transparent)}
+.day-note{font-size:12.5px;color:var(--text-3)}
+.day-note b{color:var(--text-2)}
+.test{
+  font-size:13px;color:var(--text-2);
+  background:color-mix(in srgb, var(--success) 8%, transparent);
+  border-left:3px solid var(--success);
+  border-radius:0 10px 10px 0;padding:8px 12px;
+}
+.day.review-day{background:linear-gradient(0deg, color-mix(in srgb, var(--warning) 5%, transparent), transparent)}
+.day.final-day{
+  background:color-mix(in srgb, var(--accent) 7%, var(--tile));
+  border-color:color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.final-body{font-size:14px;color:var(--text-2);display:flex;flex-direction:column;gap:6px}
+
+/* ---------- day states & test button ---------- */
+.day-state{
+  width:24px;height:24px;border-radius:999px;flex-shrink:0;
+  display:grid;place-items:center;font-size:11.5px;font-weight:800;
+  border:1.6px solid var(--line-strong);color:var(--text-3);background:var(--tile);
+}
+.day.done .day-state{background:var(--success);border-color:var(--success);color:#fff}
+.day.locked{
+  opacity:.7;border-style:dashed;
+  background:color-mix(in srgb, var(--card) 55%, var(--bg));
+}
+.day.locked:hover{border-color:var(--line)}
+.day.locked .day-body{display:none}
+.day.locked .test-btn{display:none}
+.day .lock-note{
+  display:none;align-items:center;gap:9px;font-size:13px;color:var(--text-3);
+  background:var(--card);border:1px dashed var(--line-strong);border-radius:12px;padding:10px 12px;
+}
+.day.locked .lock-note{display:flex}
+.day .lock-note b{color:var(--text-2)}
+.test-btn{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font-size:13px;font-weight:700;padding:7px 13px;border-radius:10px;
+  border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background:color-mix(in srgb, var(--accent) 9%, var(--tile));color:var(--accent-text);
+  transition:.15s;
+}
+.test-btn:hover{background:color-mix(in srgb, var(--accent) 18%, var(--tile));transform:translateY(-1px)}
+.day.done .test-btn{
+  border-color:color-mix(in srgb, var(--success) 45%, var(--line));
+  background:color-mix(in srgb, var(--success) 9%, var(--tile));color:var(--success);
+}
+.day.done .test-btn:hover{transform:none;background:color-mix(in srgb, var(--success) 14%, var(--tile))}
+
+/* ---------- week extras: words + mining video ---------- */
+.week-video{
+  display:inline-flex;align-items:center;gap:4px;line-height:1;margin-right:2px;
+  font-size:11px;font-weight:700;color:var(--text-3);
+  padding:3px 7px;border:1px solid var(--line);border-radius:999px;background:var(--tile);
+}
+.week-video em{font-style:normal}
+@media (max-width:640px){.week-video em{display:none}}
+.week-links{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;border:1px dashed var(--line-strong);border-radius:12px;
+  background:color-mix(in srgb, var(--success) 4%, var(--tile));font-size:13px;
+}
+.week-links .lbl{font-weight:700;color:var(--text-2)}
+.week-links a{color:var(--accent-text);font-weight:600}
+.week-links a:hover{text-decoration:underline}
+.mine-card{
+  display:grid;grid-template-columns:150px 1fr;overflow:hidden;
+  background:var(--tile);border:1px solid var(--line);border-radius:16px;
+}
+.mine-card.video-locked{opacity:.72;border-style:dashed}
+.mine-card.video-locked .mine-cover{filter:grayscale(.7)}
+.mine-card .video-lock-note{
+  display:none;align-items:center;gap:7px;margin-top:8px;
+  padding:8px 10px;border:1px dashed var(--line-strong);border-radius:10px;
+  color:var(--text-3);font-size:12.5px;background:var(--card);
+}
+.mine-card.video-locked .video-lock-note{display:flex}
+.mine-card.video-locked .mine-actions [data-video-link]{
+  pointer-events:none;opacity:.5;filter:grayscale(1);
+}
+.mine-cover{
+  position:relative;display:flex;align-items:center;justify-content:center;min-height:150px;
+  background:
+    radial-gradient(120% 120% at 20% 10%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 62%),
+    linear-gradient(150deg,#1b1b20,#35353f);
+  color:#fff;
+}
+.mine-cover .jp{
+  position:absolute;left:12px;top:6px;font-size:38px;font-weight:900;line-height:1;
+  color:rgba(255,255,255,.13);
+}
+.mine-cover .play{
+  width:46px;height:46px;border-radius:999px;display:grid;place-items:center;padding-left:2px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);font-size:15px;
+}
+.mine-cover .cov-lbl{
+  position:absolute;left:12px;bottom:10px;font-size:10.5px;font-weight:800;
+  letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.72);
+}
+.mine-body{padding:15px 17px;display:flex;flex-direction:column;gap:4px}
+.mine-kicker{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text)}
+.mine-body h4{font-size:16.5px;letter-spacing:-.01em}
+.mine-meta{font-size:12px;color:var(--text-3)}
+.mine-body p{font-size:13px;color:var(--text-2);margin-top:3px}
+.mine-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.mine-actions .btn{padding:8px 14px;font-size:13.5px}
+.vid-nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.vid-arrow{
+  width:30px;height:30px;border-radius:10px;flex-shrink:0;
+  border:1px solid var(--line);background:var(--tile);color:var(--text-2);
+  font-size:17px;line-height:1;display:grid;place-items:center;transition:.15s;
+}
+.vid-arrow:hover{border-color:var(--accent);color:var(--accent-text)}
+.vid-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.vid-tab{
+  font-size:12px;font-weight:700;padding:5px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--tile);color:var(--text-2);transition:.15s;
+}
+.vid-tab.active{color:#fff;background:var(--accent);border-color:var(--accent)}
+.vid-tab:not(.active):hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.anime-tip{
+  font-size:12.5px;color:var(--text-2);
+  background:color-mix(in srgb,var(--info) 8%,transparent);
+  border-left:3px solid var(--info);border-radius:0 10px 10px 0;padding:8px 11px;
+}
+.anime-tip b{color:var(--text-1)}
+@media (max-width:700px){
+  .mine-card{grid-template-columns:1fr}
+  .mine-cover{min-height:96px}
+}
+
+/* ---------- mining guide ---------- */
+.guide-card{width:min(680px,100%);display:flex;flex-direction:column;overflow:hidden}
+.guide-card .quiz-head{flex:0 0 auto}
+.guide-body{gap:12px;overflow:auto;flex:1 1 auto}
+.guide-body .quiz-actions{
+  position:sticky;bottom:0;margin:2px -22px -22px;padding:12px 22px;
+  background:var(--card);border-top:1px solid var(--line);
+}
+.guide-lead{font-size:14px;color:var(--text-2)}
+.guide-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;counter-reset:g}
+.guide-steps li{
+  position:relative;padding:11px 14px 11px 44px;
+  background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  font-size:13.5px;color:var(--text-2);
+}
+.guide-steps li::before{
+  counter-increment:g;content:counter(g);
+  position:absolute;left:12px;top:11px;width:22px;height:22px;border-radius:999px;
+  background:color-mix(in srgb, var(--accent) 14%, transparent);color:var(--accent-text);
+  font-size:11.5px;font-weight:800;display:grid;place-items:center;
+}
+.guide-steps b{color:var(--text-1)}
+.guide-steps a{color:var(--accent-text);font-weight:600;text-decoration:underline dotted}
+.guide-tip{
+  font-size:12.5px;color:var(--text-2);
+  background:color-mix(in srgb, var(--warning) 8%, transparent);
+  border-left:3px solid var(--warning);border-radius:0 10px 10px 0;padding:9px 12px;
+}
+
+
+/* ---------- quiz modal ---------- */
+.quiz-overlay{
+  position:fixed;inset:0;z-index:100;padding:20px;
+  background:color-mix(in srgb, #0a0a0b 45%, transparent);
+  backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;
+}
+.quiz-overlay[hidden]{display:none}
+body.quiz-open{overflow:hidden}
+.quiz-card{
+  width:min(620px,100%);max-height:min(88vh,780px);overflow:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 24px 70px rgba(0,0,0,.28);
+}
+.quiz-head{
+  display:flex;align-items:center;gap:12px;
+  padding:18px 22px 13px;border-bottom:1px solid var(--line);
+}
+.quiz-head .kicker{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-text)}
+.quiz-head h3{font-size:17px;letter-spacing:-.01em;margin-top:2px}
+.quiz-close{
+  margin-left:auto;background:var(--tile);border:1px solid var(--line);border-radius:10px;
+  width:32px;height:32px;display:grid;place-items:center;font-size:16px;color:var(--text-2);
+}
+.quiz-close:hover{background:var(--control)}
+.quiz-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:15px}
+.quiz-meter{height:6px;border-radius:999px;background:var(--control);overflow:hidden}
+.quiz-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ff9a6b);transition:width .25s}
+.quiz-count{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-3)}
+.quiz-q{font-size:19px;line-height:1.45;letter-spacing:-.01em}
+.quiz-q .jp{font-size:24px}
+.quiz-q .kj-big{font-size:30px}
+.quiz-opts{display:flex;flex-direction:column;gap:9px}
+.quiz-opt{
+  text-align:left;display:flex;align-items:center;gap:11px;
+  padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--tile);font-size:14.5px;color:var(--text-1);transition:.12s;
+}
+.quiz-opt:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--tile))}
+.quiz-opt:disabled{cursor:default}
+.quiz-opt .key{
+  width:22px;height:22px;border-radius:6px;background:var(--control);flex-shrink:0;
+  display:grid;place-items:center;font-size:11.5px;font-weight:800;color:var(--text-3);
+}
+.quiz-opt.correct{border-color:var(--success);background:color-mix(in srgb,var(--success) 12%,var(--tile))}
+.quiz-opt.correct .key{background:var(--success);color:#fff}
+.quiz-opt.wrong{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--tile))}
+.quiz-opt.wrong .key{background:var(--danger);color:#fff}
+.quiz-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.quiz-result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:4px 0}
+.quiz-badge{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 11px;border-radius:999px}
+.quiz-badge.ok{color:var(--success);background:color-mix(in srgb,var(--success) 12%,transparent)}
+.quiz-badge.bad{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+.quiz-score{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.quiz-score.ok{color:var(--success)}
+.quiz-score.bad{color:var(--danger)}
+.quiz-result p{color:var(--text-2);font-size:14.5px;max-width:34em}
+.quiz-mistakes{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;margin-top:4px}
+.quiz-mistakes .m{font-size:12.5px;color:var(--text-2);background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.quiz-mistakes .m b{color:var(--text-1)}
+
+/* ---------- kanji wall ---------- */
+.wall{padding:20px}
+.wall h2{font-size:20px;letter-spacing:-.02em}
+.wall .sub{color:var(--text-3);font-size:13.5px;margin:6px 0 16px}
+.wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
+.kj-tile{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:var(--tile);border:1px solid var(--line);border-radius:12px;
+  padding:9px 4px 7px;transition:.15s;position:relative;
+}
+.kj-tile:hover{border-color:var(--n5);transform:translateY(-2px)}
+.kj-tile b{font-size:23px;font-weight:700;line-height:1.15}
+.kj-tile span{font-size:10px;color:var(--text-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kj-tile::after{
+  content:"";position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:999px;
+  background:var(--n5);
+}
+
+/* ---------- pitch ---------- */
+.pitch{padding:20px 22px;border-left:4px solid var(--accent)}
+.pitch h2{font-size:19px;letter-spacing:-.02em}
+.pitch .sub{color:var(--text-2);font-size:14px;margin:8px 0 14px;max-width:60em}
+.pitch ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.pitch li{display:flex;gap:10px;font-size:14px;color:var(--text-2)}
+.pitch li b{color:var(--text-1)}
+.pitch li::before{content:"✔";color:var(--success);font-weight:800;flex-shrink:0}
+.pitch a{color:var(--accent-text);font-weight:600}
+.pitch a:hover{text-decoration:underline}
+
+/* ---------- unlock-all (демо-режим) ---------- */
+#unlock-all{border:1px dashed var(--line-strong);border-radius:999px;padding:4px 11px;color:var(--text-2)}
+#unlock-all:hover{color:var(--warning);border-color:var(--warning)}
+
+/* ---------- footer ---------- */
+footer{
+  max-width:1080px;margin:0 auto;padding:22px 20px 40px;
+  border-top:1px solid var(--line);color:var(--text-3);font-size:12.5px;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+</style>
+</head>
+<body>
+
+<header class="app-bar">
+  <div class="app-bar-in">
+    <a class="logo" href="https://naminori.fun" target="_blank" rel="noopener">Naminori <span class="jp">波乗り</span></a>
+    <nav class="nav">
+      <a href="https://naminori.fun/grammar" target="_blank" rel="noopener">Грамматика</a>
+      <a href="https://naminori.fun/kanji" target="_blank" rel="noopener">Кандзи</a>
+      <a href="https://naminori.fun/dict" target="_blank" rel="noopener">Словарь</a>
+    </nav>
+    <span class="concept-badge">Концепт · демо для команды</span>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="hero">
+    <div>
+      <div class="crumb">НОВЫЙ РАЗДЕЛ · ПРЕДЛОЖЕНИЕ</div>
+      <h1>Учебные планы</h1>
+      <p class="lead">Готовый маршрут до уровня: грамматика, кандзи и слова, разбитые по дням.
+        Не список ссылок, а порядок — что учить сегодня, что повторить завтра и когда сдавать мини-экзамен.
+        День закрывается только тестом — следующий откроется после сдачи.</p>
+      <div class="hero-actions">
+        <button class="btn primary" id="start-btn">Начать план →</button>
+        <button class="btn ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Как устроен день</button>
+        <button class="btn ghost" id="guide-btn">Настроить майнинг</button>
+      </div>
+    </div>
+    <div class="plan-card card">
+      <div class="tags">
+        <span class="chip lvl" style="--lvl:var(--n5)"><span class="jp">JLPT N5</span></span>
+        <span class="chip">42 дня</span>
+        <span class="chip">~1,5–2 ч в день</span>
+      </div>
+      <h3>JLPT N5 за 6 недель</h3>
+      <p class="sub">От です до сравнений и счётных слов — с мостиком в N4 на последней неделе.</p>
+      <div class="stats">
+        <div class="stat"><b>91</b><span>конструкция</span></div>
+        <div class="stat"><b>80</b><span>кандзи</span></div>
+        <div class="stat"><b>~450</b><span>слов</span></div>
+        <div class="stat"><b>20</b><span>уроков Cure Dolly</span></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress"><i id="main-progress"></i></div>
+        <span id="main-progress-label">0 / 42 дней</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button class="btn primary" id="continue-btn" style="padding:9px 16px;font-size:14px">Продолжить</button>
+        <button class="reset" id="reset-btn">сбросить прогресс</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="routine card" id="how">
+    <h2>Как устроен день <span class="jp">毎日の流れ</span></h2>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><b>Повторение SRS</b><span>очередь Naminori · 15 мин</span></div>
+      <div class="step"><span class="n">02</span><b>Грамматика</b><span>2–3 конструкции + урок Cure Dolly · 40–50 мин</span></div>
+      <div class="step"><span class="n">03</span><b>Кандзи</b><span>2–3 знака: чтения, слова, черты · 20 мин</span></div>
+      <div class="step"><span class="n">04</span><b>Слова</b><span>10–12 из колоды уровня · 20 мин</span></div>
+      <div class="step"><span class="n">05</span><b>Практика</b><span>2–3 своих предложения вслух · 10 мин</span></div>
+      <div class="step" style="border-color:color-mix(in srgb,var(--accent) 45%,var(--line))"><span class="n">06</span><b>Тест дня</b><span>5 вопросов · сдал → день закрыт, следующий открыт</span></div>
+    </div>
+  </section>
+
+  <div class="weeks-head">
+    <h2>План по неделям</h2>
+    <span class="hint">день открывается после сдачи теста предыдущего · каждый пункт ведёт на реальную страницу сайта</span>
+    <button class="toggle-all" id="unlock-all" title="Демо-режим: снять замки со всех дней, не отмечая их пройденными">разблокировать всё</button>
+    <button class="toggle-all" id="toggle-all">развернуть все</button>
+  </div>
+
+  <div id="weeks" style="display:flex;flex-direction:column;gap:18px"></div>
+
+  <section class="wall card">
+    <h2>Кандзи плана <span class="jp" style="font-size:15px;color:var(--text-3);font-weight:500">· 80 знаков</span></h2>
+    <p class="sub">Все знаки N5 в порядке изучения — от простых к сложным. Клик ведёт на страницу знака: чтения, слова, порядок черт.</p>
+    <div class="wall-grid" id="wall"></div>
+  </section>
+
+  <section class="pitch card">
+    <h2>Что дальше?</h2>
+    <p class="sub">Поздравляем с взятием N5 уровня! Но на этом твой путь не заканчивается.</p>
+    <ul>
+      <li><span><b>Майнинг слов — уже умеешь.</b> Ты уже умеешь майнить из видео: слушать японскую речь и читать субтитры. Продолжай в том же ритме — бери видео и аниме посложнее и добавляй слова в <a href="https://naminori.fun/vocab/decks" target="_blank" rel="noopener">свои колоды</a>.</span></li>
+      <li><span><b>Чтение.</b> Начни с адаптированных книг на <a href="https://tadoku.org/japanese" target="_blank" rel="noopener">tadoku.org/japanese</a> — короткие истории с простой грамматикой. Начинай с уровня S и двигайся вверх, когда читать становится легко.</span></li>
+      <li><span><b>Письмо.</b> Черты кандзи отрабатываются в разделе <a href="https://naminori.fun/entertainment/draw" target="_blank" rel="noopener">Письмо</a>. Писать свои тексты — в <a href="https://naminori.fun/exercises" target="_blank" rel="noopener">Упражнениях</a>: <a href="https://naminori.fun/exercises/diary" target="_blank" rel="noopener">Дневник</a>, <a href="https://naminori.fun/exercises/essay" target="_blank" rel="noopener">Сочинение</a>, <a href="https://naminori.fun/exercises/question" target="_blank" rel="noopener">Ответ на вопрос</a> — пишешь по-японски, ИИ проверяет и объясняет.</span></li>
+      <li><span><b>Говорение.</b> Здесь тоже <a href="https://naminori.fun/exercises" target="_blank" rel="noopener">Упражнения</a>: <a href="https://naminori.fun/exercises/dialog" target="_blank" rel="noopener">Ситуативный диалог</a> (ИИ ведёт роль кассира, врача или прохожего), <a href="https://naminori.fun/exercises/retell" target="_blank" rel="noopener">Пересказ</a> прочитанного текста своими словами, <a href="https://naminori.fun/exercises/say" target="_blank" rel="noopener">Как сказать по-японски</a>. Произношение и тонность ставит <a href="https://naminori.fun/entertainment/pitch" target="_blank" rel="noopener">Питч</a>.</span></li>
+    </ul>
+    <p class="sub" style="margin-top:12px">Упражнения с ИИ требуют подключить свой ключ ИИ в настройках Naminori.</p>
+  </section>
+
+</main>
+
+<footer>
+  <span>Концепт-прототип «Учебные планы» для Naminori</span>
+  <span>Все ссылки ведут на живой сайт · прогресс и результаты тестов хранятся только в этом браузере</span>
+</footer>
+
+<div class="quiz-overlay" id="quiz" hidden>
+  <div class="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+    <div class="quiz-head">
+      <div>
+        <div class="kicker" id="quiz-kicker">Проверочный тест</div>
+        <h3 id="quiz-title">День 1</h3>
+      </div>
+      <button class="quiz-close" id="quiz-close" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="quiz-body" id="quiz-body"></div>
+  </div>
+</div>
+
+<div class="quiz-overlay" id="guide" hidden>
+  <div class="quiz-card guide-card" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="quiz-head">
+      <div>
+        <div class="kicker">Майнинг слов</div>
+        <h3 id="guide-title">Настройка за 5 минут</h3>
+      </div>
+      <button class="quiz-close" id="guide-close" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="quiz-body guide-body">
+      <p class="guide-lead">Схема: asbplayer показывает японские субтитры поверх видео, а расширение Naminori превращает слова из них в карточки SRS. Оба расширения бесплатные.</p>
+      <ol class="guide-steps">
+        <li><b>Поставьте asbplayer</b> — <a href="https://chromewebstore.google.com/detail/hkledmpjpaehamkiehglnbelcpdflcab" target="_blank" rel="noopener">Chrome Web Store</a> (Chrome, Edge, Яндекс Браузер).</li>
+        <li><b>Поставьте Naminori</b> — <a href="https://chromewebstore.google.com/detail/gibhcncilmcjnjndbodlcmodalpcnohd" target="_blank" rel="noopener">Chrome Web Store</a> или <a href="https://addons.mozilla.org/firefox/addon/naminori/" target="_blank" rel="noopener">Firefox</a>. В настройках расширения нажмите «Войти в Naminori».</li>
+        <li><b>Для YouTube:</b> ничего настраивать не нужно — японские субтитры включаются в настройках расширения.</li>
+        <li><b>Для аниме:</b> скачайте <b>.ass</b>-субтитры с jimaku.cc (кнопка «Субтитры» в карточке аниме) → на сайте с аниме нажмите <b>Ctrl+Shift+F</b> и выберите файл с субтитрами → сверху через asbplayer поставьте задержку <b>−9,5 с</b> — субтитры совпадут с видеорядом.</li>
+        <li><b>Майните:</b> наведите на слово с зажатым <b>Shift</b>, в карточке Naminori нажмите «＋ в SRS» и выберите колоду N5. Слово сразу уйдёт в повторения.</li>
+        <li><b>Держите норму:</b> 10–15 новых слов с одного видео. Если фраза совсем непонятна — не майните её, просто продолжайте смотреть.</li>
+      </ol>
+      <div class="guide-tip">Смотрите видео дважды: первый раз — с субтитрами и майнингом, второй — без пауз, только на понимание. Подробная инструкция по Naminori — <a href="https://naminori.fun/apps/extension" target="_blank" rel="noopener">на странице расширения</a>.</div>
+      <div class="quiz-actions"><button class="btn primary" id="guide-done">Понятно</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NM = "https://naminori.fun";
+const CURE = "https://kellenok.github.io/cure-script/ru";
+
+/* slug: [форма, значение, уровень] */
+const G = {
+  "desu":["です","вежливая связка «есть / является»","N5"],
+  "wa-topic":["は","показатель темы («что касается…»)","N5"],
+  "mo-inclusion":["も","тоже, также","N5"],
+  "ja-arimasen":["じゃありません","не является (отрицание связки)","N5"],
+  "ka-question":["か","вопросительная частица","N5"],
+  "ne-yo":["ね・よ","правда же? / вот увидите (концевые частицы)","N5"],
+  "kore-sore-are":["これ・それ・あれ","это (у меня) / это (у вас) / то","N5"],
+  "kono-sono-ano":["この・その・あの","этот / тот (перед существительным)","N5"],
+  "koko-soko-asoko":["ここ・そこ・あそこ","здесь / там / вон там","N5"],
+  "no-possessive":["の","принадлежность, связь двух существительных","N5"],
+  "ga-subject":["が","показатель субъекта","N5"],
+  "o-object":["を","показатель прямого дополнения","N5"],
+  "ni-time":["に（время）","точка во времени («в 7 часов»)","N5"],
+  "ni-direction":["に（направление）","куда / кому","N5"],
+  "e-direction":["へ","направление движения","N5"],
+  "de-place":["で（место）","место действия","N5"],
+  "de-means":["で（средство）","инструмент, способ («на поезде, ручкой»)","N5"],
+  "kara-made":["から・まで","от… до… (место и время)","N5"],
+  "masu":["〜ます","вежливое настоящее-будущее","N5"],
+  "masen":["〜ません","вежливое отрицание","N5"],
+  "mashita":["〜ました","вежливое прошедшее","N5"],
+  "masen-deshita":["〜ませんでした","вежливое отрицание в прошедшем","N5"],
+  "mashou":["〜ましょう","давайте сделаем","N5"],
+  "masen-ka":["〜ませんか","не хотите ли… (приглашение)","N5"],
+  "to-and":["と（перечисление）","и (полный список); вместе с","N5"],
+  "ya-etc":["や","и… и так далее (неполный список)","N5"],
+  "arimasu-imasu":["あります・います","есть, находится (неодуш. / одуш.)","N5"],
+  "position-words":["上・下・中・前・隣","где именно: на, под, в, перед, за, рядом","N5"],
+  "i-adjectives":["い-прилагательные","предикативные прилагательные на -い","N5"],
+  "na-adjectives":["な-прилагательные","именные прилагательные","N5"],
+  "ku-nai":["〜くない","отрицание и-прилагательных","N5"],
+  "katta":["〜かった","прошедшее время и-прилагательных","N5"],
+  "ku-nakatta":["〜くなかった","отрицание и-прилагательных в прошедшем","N5"],
+  "ga-suki":["が好き","нравится","N5"],
+  "ga-jouzu-heta":["が上手・が下手","хорошо / плохо получается","N5"],
+  "tai":["〜たい","хотеть что-то сделать","N5"],
+  "ga-hoshii":["がほしい","хотеть (вещь)","N5"],
+  "te-form":["て-форма","соединительная форма глагола","N5"],
+  "te-kudasai":["〜てください","сделайте, пожалуйста (просьба)","N5"],
+  "te-imasu":["〜ています","длящееся действие или состояние","N5"],
+  "temo-ii":["〜てもいい","можно (разрешение)","N5"],
+  "te-wa-ikemasen":["〜てはいけません","нельзя (запрет)","N5"],
+  "naide-kudasai":["〜ないでください","не делайте, пожалуйста","N5"],
+  "mae-ni":["〜前に","перед тем как","N5"],
+  "te-kara":["〜てから","сначала…, а потом…; с тех пор как","N5"],
+  "ta-koto-ga-aru":["〜たことがある","доводилось (опыт)","N5"],
+  "tari-tari":["〜たり〜たりする","то…, то…; в том числе","N5"],
+  "ku-naru-ni-naru":["〜くなる・〜になる","становиться","N5"],
+  "deshou":["でしょう","наверное; не так ли?","N5"],
+  "n-desu":["んです","дело в том, что… (объяснение)","N5"],
+  "kara-reason":["から（причина）","потому что","N5"],
+  "demo":["でも","но, однако (в начале предложения)","N5"],
+  "soshite":["そして","и, затем","N5"],
+  "dakara":["だから","поэтому","N5"],
+  "yori":["より・のほうが","чем; … лучше/больше (сравнение)","N5"],
+  "ichiban":["（の中で）一番","самый (превосходная степень)","N5"],
+  "hou-ga-ii":["〜たほうがいい","лучше бы (совет)","N5"],
+  "counters":["〜つ・〜人・〜枚…","счётные суффиксы","N5"],
+  "kurai-goro":["ぐらい・ごろ","примерно (количество / время)","N5"],
+  "dake":["だけ","только","N5"],
+  "mada":["まだ","ещё; всё ещё (не)","N5"],
+  "mou":["もう","уже; больше (не)","N5"],
+  "issho-ni":["一緒に","вместе","N5"],
+  "amari-nai":["あまり〜ない","не очень, не особо","N5"],
+  "ageru-kureru-morau":["あげる・くれる・もらう","давать / давать мне / получать","N5"],
+  "o-movement":["を（движение）","откуда уходят и по чему движутся","N5"],
+  "de-cause":["で（причина）","из-за чего-то (причина одним словом)","N5"],
+  "nado":["など","и так далее, и тому подобное","N5"],
+  "mashou-ka":["〜ましょうか","давайте я…? / давайте вместе…?","N4"],
+  "sugiru":["〜すぎる","слишком","N4"],
+  "koto-ga-dekiru":["ことができる","уметь, мочь","N4"],
+  "toki":["とき","когда…","N4"],
+  "ato-de":["〜あとで","после того как","N4"],
+  "nagara":["〜ながら","делая одновременно","N4"],
+  "node":["ので","так как (мягкая причина)","N4"],
+  "kedo":["けど","но; хотя (внутри предложения)","N4"],
+  "plain-form":["простая форма","разговорный стиль без です・ます","N4"],
+  "nai-form":["ない-форма","простое отрицание глагола","N4"],
+  "ta-form":["た-форма","простое прошедшее глагола","N4"],
+  "shika-nai":["しか〜ない","всего лишь, только (с отрицанием)","N4"],
+  "zenzen-nai":["ぜんぜん〜ない","совсем не","N4"],
+  "mada-te-imasen":["まだ〜ていません","ещё не сделал","N4"],
+  "dareka-nanika":["誰か・何か・どこか","кто-то, что-то, где-то","N4"],
+  "daremo-nanimo":["誰も・何も＋отрицание","никто, ничего","N4"],
+  "nakereba-naranai":["〜なければならない","обязан, нужно","N4"],
+  "ni-suru":["〜にする（выбор）","остановиться на… («я буду кофе»)","N4"],
+  "kata":["〜方","способ («как делать»)","N4"],
+  "tsumori":["つもり","намереваюсь","N4"],
+  "to-iu-quote":["と言う（цитата）","сказал, что…","N4"],
+  "relative-clauses":["придаточные определения","простая форма + существительное («человек, который…»)","N4"],
+  "no-nominalization":["の（номинализация）","превращает глагол в существительное","N4"],
+};
+
+const CD = {
+  "1":["1-the-basic-types-of-sentences","Основные типы предложений"],
+  "2":["2-the-invisible-carriage-and-the-%E3%82%92-particle","Невидимый вагон и частица を"],
+  "3":["3-the-%E3%81%AF-particle","Частица は"],
+  "4":["4-japanese-verb-tenses","Японские глагольные времена"],
+  "5":["5-verb-groups-and-the-%E3%81%A6-form","Группы глаголов и て-форма"],
+  "6":["6-adjectives","Прилагательные"],
+  "7":["7-negative-forms-and-adjectives-in-past-tense","Отрицания и прошедшее время"],
+  "7.5":["7-5-conjugation","Спряжение"],
+  "8":["8-the-%E3%81%AB-and-%E3%81%B8-particles","Частицы に и へ"],
+  "8b":["8b-particles-explained","Объяснение частиц"],
+  "9":["9-the-subject-of-the-japanese-sentence-expressing-desire-%E3%81%BB%E3%81%97%E3%81%84-%E3%81%9F%E3%81%84-%E3%81%9F%E3%81%8C%E3%82%8B","Подлежащее и выражение желания: ほしい, たい"],
+  "10":["10-helper-verbs-the-potential-helper-verb","Вспомогательные глаголы и потенциал"],
+  "11":["11-compound-sentences-%E3%81%8F%E3%82%8C%E3%82%8B-%E3%81%82%E3%81%92%E3%82%8B-and-more-uses-of-the-%E3%81%A6-form","Сложные предложения, くれる, あげる"],
+  "17":["17-polite-japanese-and-the-volitional","Вежливый японский и волитив"],
+  "20":["20-directionals-%E3%81%9D%E3%82%8C-%E3%81%9D%E3%81%AE-%E3%81%9D%E3%82%93%E3%81%AA-%E3%81%9D%E3%81%86-etc","Указательные слова: それ・その・そんな・そう"],
+  "21":["21-%E3%81%A6%E3%81%82%E3%82%8B-%E3%81%A6%E3%81%84%E3%82%8B-%E3%81%A6%E3%81%8A%E3%81%8F","てある/ている & ておく"],
+  "23":["23-%E3%81%A0%E3%81%A3%E3%81%A6-%E3%81%A0%E3%81%8B%E3%82%89-%E3%81%9D%E3%82%8C%E3%81%8B%E3%82%89","だって + だから & それから"],
+  "33":["33-limiting-terms-%E3%81%A0%E3%81%91-%E3%81%97%E3%81%8B-%E3%81%B0%E3%81%8B%E3%82%8A-%E3%81%AE%E3%81%BF","Ограничительные слова: だけ, しか, ばかり"],
+  "35":["35-%E3%82%88%E3%82%8A-%E3%81%AE%E3%81%BB%E3%81%86-%E4%B8%80%E6%96%B9","より, のほう, 一方"],
+  "71":["71-japanese-counters-3-simple-rules","Японские счётные слова: 3 правила"],
+};
+
+/* Аниме-слайд «видео недели»: субтитры .ass с jimaku.cc проигрываются через asbplayer */
+const ANIME = {
+  kind:"anime",
+  title:"その着せ替え人形は恋をする · My Dress-Up Darling",
+  meta:"аниме · повседневность · субтитры .ass с jimaku.cc",
+  url:"https://hianime.ba/watch/my-dress-up-darling-513?ep=9652",
+  subs:"https://jimaku.cc/entry/2022",
+  why:"Бытовые диалоги в школе и дома — лексика первых недель N5. Смотрите серию с японскими субтитрами и майните слова: чтение аниме-сабов тренирует скорость не хуже YouTube.",
+};
+
+const KANJI = [
+  ["一","один"],["人","человек"],["二","два"],["十","десять"],["日","солнце, день"],["月","луна, месяц"],
+  ["入","входить"],["上","верх"],["中","внутри"],["万","10 000"],["分","доля, часть"],["大","большой"],
+  ["三","три"],["今","сейчас"],["円","иена, круг"],["女","женщина"],["子","ребёнок"],["九","девять"],
+  ["八","восемь"],["七","семь"],["本","книга"],["下","низ"],["年","год"],["千","тысяча"],
+  ["出","выходить"],["五","пять"],["水","вода"],["土","земля"],["小","маленький"],["山","гора"],
+  ["生","жизнь"],["六","шесть"],["木","дерево"],["気","дух, энергия"],["四","четыре"],["川","река"],
+  ["何","что"],["友","друг"],["午","полдень"],["行","идти"],["火","огонь"],["見","смотреть"],
+  ["外","снаружи"],["先","впереди"],["名","имя"],["父","отец"],["白","белый"],["来","приходить"],
+  ["百","сто"],["天","небо"],["母","мать"],["北","север"],["左","лево"],["右","право"],
+  ["毎","каждый"],["半","половина"],["男","мужчина"],["国","страна"],["車","машина"],["前","перед"],
+  ["金","золото, деньги"],["東","восток"],["学","учиться"],["後","позади"],["長","длинный"],["休","отдых"],
+  ["時","время"],["西","запад"],["食","еда"],["書","писать"],["雨","дождь"],["校","школа"],
+  ["高","высокий"],["間","между"],["南","юг"],["話","разговор"],["電","электричество"],["聞","слушать"],
+  ["読","читать"],["語","язык, слово"],
+];
+
+const WEEKS = [
+  {theme:"Ядро предложения: です・は・базовые частицы", vocab:"Знакомство, семья, дом",
+   videos:[{kind:"youtube", id:"L8q4_kG1X5A", title:"Our Living Room", channel:"にほんごのじかん", level:"с нуля",
+     why:"Тур по гостиной: です・は・の, ここ・そこ и предметы дома. Медленная речь с картинками — смотрится без перевода."}, ANIME],
+   kanji:"一 人 二 十 日 月 入 上 中 万 分 大 三 今",
+   days:[
+     {g:["desu","wa-topic"], cd:"1"},
+     {g:["o-object","mo-inclusion"], cd:"2"},
+     {g:["ga-subject","no-possessive"], cd:"3"},
+     {g:["kore-sore-are","kono-sono-ano"], cd:"20"},
+     {g:["koko-soko-asoko","ja-arimasen"]},
+     {g:["ka-question","ne-yo"]},
+     {review:"12 конструкций недели + 14 кандзи + слова недели", test:"Тест: 10 предложений о себе и семье"},
+   ]},
+  {theme:"Частицы места/времени + ます-формы глагола", vocab:"Числа, время, еда, покупки",
+   videos:[{kind:"youtube", id:"1NXDYrCRjnM", title:"Easy Japanese — Shops", channel:"Nihongo-Learning", level:"начальный",
+     why:"Магазин: числа, деньги, これをください и ます-формы. Лексика еды и покупок ровно из этой недели."}, ANIME],
+   kanji:"円 女 子 九 八 七 本 下 年 千 出 五 水 土",
+   days:[
+     {g:["masu","masen"], cd:"4"},
+     {g:["ni-time","ni-direction"], cd:"8"},
+     {g:["e-direction","de-place"]},
+     {g:["de-means","kara-made"]},
+     {g:["mashou","masen-ka","mashou-ka"], cd:"17"},
+     {g:["to-and","ya-etc","nado"], cd:"8b"},
+     {g:["arimasu-imasu","position-words"], review:"Повторение недели + кандзи + слова"},
+   ]},
+  {theme:"Прилагательные и желания", vocab:"Описание вещей, хобби, умения",
+   videos:[{kind:"youtube", id:"Joe0XXO6pf4", title:"Seika's Favorite Book", channel:"Natural Japanese (NIJ)", level:"с нуля",
+     why:"Любимая книга: 好き, い- и な-прилагательные, описание впечатлений. Хобби-лексика и оценка вещей."}, ANIME],
+   kanji:"小 山 生 六 木 気 四 川 何 友 午 行 火 見",
+   days:[
+     {g:["i-adjectives","na-adjectives"], cd:"6"},
+     {g:["ku-nai","katta","ku-nakatta"], cd:"7"},
+     {g:["ga-suki","ga-jouzu-heta","sugiru"]},
+     {g:["tai","ga-hoshii"], cd:"9"},
+     {g:["koto-ga-dekiru"], cd:"10"},
+     {review:"Закрепление: описание своей комнаты или города (5–7 фраз вслух)"},
+     {review:"Все прилагательные недели + кандзи", test:"Тест: 15 предложений с прилагательными"},
+   ]},
+  {theme:"て-форма, просьбы, разрешения", vocab:"Распорядок дня, просьбы",
+   videos:[{kind:"youtube", id:"Jh2C7JlWGKU", title:"My Morning Routine", channel:"Nihongo-Learning", level:"с нуля",
+     why:"Утренний распорядок: て-форма, 〜ています и 〜てから. Каждый глагол показан действием — легко майнить."}, ANIME],
+   kanji:"外 先 名 父 白 来 百 天 母 北 左 右 毎 半",
+   days:[
+     {g:["te-form"], cd:"5"},
+     {g:["te-kudasai","naide-kudasai"], cd:"7.5"},
+     {g:["te-imasu"], cd:"21"},
+     {g:["temo-ii","te-wa-ikemasen"]},
+     {g:["mae-ni","te-kara"]},
+     {g:["toki","ato-de","nagara"]},
+     {review:"Все конструкции недели + кандзи", test:"Тест: просьбы, запреты, планы на день"},
+   ]},
+  {theme:"Опыт, причины, изменения состояния", vocab:"Путешествия, причины, погода",
+   videos:[{kind:"youtube", id:"c6SF0o9vDbI", title:"Walking to Asakusa", channel:"Nihongo-Learning", level:"начальный",
+     why:"Прогулка по Асакусе: に・へ・で, направления и транспорт. Городская лексика для путешествий."}, ANIME],
+   kanji:"男 国 車 前 金 東 学 後 長 休 時 西 食 書",
+   days:[
+     {g:["ta-koto-ga-aru","tari-tari"]},
+     {g:["ku-naru-ni-naru"]},
+     {g:["deshou","n-desu"]},
+     {g:["kara-reason","demo","node"], cd:"23"},
+     {g:["soshite","dakara","kedo"]},
+     {g:["plain-form","nai-form","ta-form"]},
+     {review:"Все конструкции недели + кандзи", test:"Тест: 20 предложений с причинами и объяснениями"},
+   ]},
+  {theme:"Сравнения, счёт, мостик в N4", vocab:"Сравнения, счёт, школа + добор слов",
+   videos:[{kind:"youtube", id:"qx7BihtQilQ", title:"Japanese School Bag", channel:"にほんごのじかん", level:"с нуля",
+     why:"Школьный рюкзак: школьные предметы, счётные суффиксы и сравнение размеров. Мостик к N4."}, ANIME],
+   kanji:"雨 校 高 間 南 話 電 聞 読 語",
+   days:[
+     {g:["yori","ichiban","hou-ga-ii"], cd:"35"},
+     {g:["dake","mada","mou","shika-nai"], cd:"33"},
+     {g:["counters","kurai-goro"], cd:"71"},
+     {g:["ageru-kureru-morau","issho-ni","amari-nai"], cd:"11"},
+     {g:["o-movement","de-cause","zenzen-nai","mada-te-imasen","dareka-nanika","daremo-nanimo"]},
+     {g:["nakereba-naranai","ni-suru","kata","tsumori","to-iu-quote","relative-clauses","no-nominalization"]},
+     {final:"Мини-экзамен: все 68 конструкций N5 · все 80 кандзи · чтение 2–3 коротких текстов · рассказ о себе (5–7 предложений)"},
+   ]},
+];
+
+/* ---------------- render ---------------- */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const chip = (lvl) => `<span class="chip lvl" style="--lvl:var(--${lvl.toLowerCase()})">${lvl}</span>`;
+const gLink = slug => {
+  const [form, meaning, lvl] = G[slug];
+  return `<a class="g-item" href="${NM}/grammar/${slug}" target="_blank" rel="noopener">
+    <span class="f jp">${esc(form)}</span><span class="m">${esc(meaning)}</span>${chip(lvl)}</a>`;
+};
+const cdLink = num => {
+  const [slug, title] = CD[num];
+  return `<a class="cd-link" href="${CURE}/${slug}.html" target="_blank" rel="noopener">
+    <span>📺</span><span><b>Cure Dolly ${num}</b> · ${esc(title)}</span><span class="jp" style="margin-left:auto">↗</span></a>`;
+};
+const kjLink = ch =>
+  `<a class="kj jp" href="${NM}/kanji/${encodeURIComponent(ch)}" target="_blank" rel="noopener"><b>${ch}</b></a>`;
+
+const weeksEl = document.getElementById("weeks");
+const vidIdx = WEEKS.map(() => 0);   // текущий слайд «видео недели» для каждой недели
+const DAY_META = {};
+let dayKey = 0;
+WEEKS.forEach((week, wi) => {
+  const kChars = week.kanji.split(" ");
+  const gCount = week.days.reduce((n, d) => n + (d.g ? d.g.length : 0), 0);
+  let dayHtml = "";
+  week.days.forEach((day, di) => {
+    dayKey += 1;
+    const key = "d" + dayKey;
+    const kjSlice = kChars.slice(di * 2, di * 2 + 2);
+    DAY_META[key] = { day, week, kanji: kjSlice, num: dayKey };
+    let badges = [];
+    if (day.g) badges.push(`${day.g.length} конструкций`);
+    if (day.cd) badges.push("Cure Dolly " + day.cd);
+    if (kjSlice.length) badges.push(`${kjSlice.length} кандзи`);
+    if (day.review) badges.push("🔁 повторение");
+    if (day.final) badges.push("🏁 экзамен");
+    const badgeHtml = badges.map(b =>
+      `<span class="chip" style="font-size:11.5px;padding:2px 9px">${b}</span>`).join("");
+    let body = "";
+    if (day.final) {
+      body = `<div class="final-body">
+        <div class="test" style="border-color:var(--accent);background:color-mix(in srgb, var(--accent) 8%, transparent)">🏁 ${esc(day.final)}</div>
+        <div class="day-note">Полный пробник на сайте: <a href="${NM}/jlpt?level=N5" target="_blank" rel="noopener" style="color:var(--accent-text);font-weight:600">JLPT N5 на время ↗</a> · после экзамена — разбор ошибок и переход к N4: <a href="${NM}/grammar" target="_blank" rel="noopener" style="color:var(--accent-text);font-weight:600">121 конструкция N4</a>.</div>
+      </div>`;
+    } else {
+      const gHtml = day.g ? `<div class="g-list">${day.g.map(gLink).join("")}</div>` : "";
+      const cdHtml = day.cd ? cdLink(day.cd) : "";
+      const kjHtml = kjSlice.length
+        ? `<div class="kj-row"><span class="lbl">Кандзи:</span>${kjSlice.map(kjLink).join("")}</div>` : "";
+      const wordsHtml = `<a class="cd-link words-link" href="${NM}/vocab?level=N5&new=1" target="_blank" rel="noopener" title="Откроется очередь новых слов N5 — берите 10–12 слов по теме дня">
+        <span>📚</span><span><b>Слова N5:</b> 10–12 новых · «${esc(week.vocab)}»</span><span class="jp" style="margin-left:auto">↗</span></a>`;
+      const testHtml = day.test ? `<div class="test">✅ ${esc(day.test)}</div>` : "";
+      const reviewHtml = day.review ? `<div class="day-note">🔁 ${esc(day.review)}</div>` : "";
+      body = `<div class="day-body"><div class="day-main">${gHtml}${kjHtml}</div><div class="side">${cdHtml}${wordsHtml}${reviewHtml}${testHtml}</div></div>`;
+    }
+    const cls = day.final ? " final-day" : (day.review && !day.g ? " review-day" : "");
+    dayHtml += `<article class="day${cls}" data-key="${key}" data-num="${dayKey}">
+      <div class="day-top">
+        <span class="day-state" aria-hidden="true"></span>
+        <div class="day-title"><h4>День ${dayKey}</h4></div>
+        <div class="day-badges">${badgeHtml}</div>
+        <button class="test-btn" data-test="${key}">Пройти тест</button>
+      </div>
+      <div class="lock-note">🔒 <span>Сначала сдайте тест предыдущего дня — он откроет этот день.</span></div>
+      ${body}
+    </article>`;
+  });
+
+  const weekExtras = `
+    <section class="mine-card" data-vweek="${wi}">
+      <div class="mine-cover" aria-hidden="true">
+        <span class="jp cov-jp">動画</span><span class="play">▶</span><span class="cov-lbl">неделя ${wi + 1}</span>
+      </div>
+      <div class="mine-body">
+        <div class="mine-kicker">🎬 Видео недели · майнинг слов</div>
+        <div class="vid-nav">
+          <button class="vid-arrow" data-vprev title="Предыдущее видео">‹</button>
+          <div class="vid-tabs"></div>
+          <button class="vid-arrow" data-vnext title="Следующее видео">›</button>
+        </div>
+        <h4 data-title></h4>
+        <div class="mine-meta" data-meta></div>
+        <p data-why></p>
+        <div class="anime-tip" data-tip></div>
+        <div class="video-lock-note">🔒 <span>Видео откроется после завершения предыдущей недели.</span></div>
+        <div class="mine-actions" data-actions></div>
+      </div>
+    </section>
+    <div class="week-links">
+      <span class="lbl">📚 Слова недели</span>
+      <a href="${NM}/vocab?level=N5&new=1" target="_blank" rel="noopener">учить новые N5 →</a>
+      <a href="${NM}/decks/vocab/N5" target="_blank" rel="noopener">вся колода N5 · 713 слов →</a>
+    </div>`;
+
+  const section = document.createElement("section");
+  section.className = "week" + (wi === 0 ? "" : " closed");
+  section.dataset.week = wi;
+  section.innerHTML = `
+    <button class="week-head-btn" data-toggle="${wi}">
+      <span class="week-num">Неделя ${wi + 1}</span>
+      <span class="week-title">
+        <h3>${esc(week.theme)}</h3>
+        <span class="meta">
+          <span class="chip">7 дней</span>
+          <span class="chip">${gCount} конструкций</span>
+          <span class="chip">${kChars.length} кандзи</span>
+          <span class="chip">📚 ${esc(week.vocab)}</span>
+        </span>
+      </span>
+      <span class="week-right">
+        <span class="week-video" title="Видео недели для майнинга слов">🎬 <em>видео</em></span>
+        <span class="week-progress" id="wp${wi}">0 / 7</span>
+        <span class="chev">▾</span>
+      </span>
+    </button>
+    <div class="week-days-wrap"><div class="week-days-clip"><div class="week-days">${weekExtras}${dayHtml}</div></div></div>`;
+  weeksEl.appendChild(section);
+});
+
+/* слайдер «видео недели»: категории YouTube / Аниме + стрелки */
+function renderSlide(wi) {
+  const card = document.querySelector(`.mine-card[data-vweek="${wi}"]`);
+  const vids = WEEKS[wi].videos;
+  const v = vids[vidIdx[wi]];
+  card.querySelector(".cov-jp").textContent = v.kind === "anime" ? "アニメ" : "動画";
+  card.querySelector(".cov-lbl").textContent = "неделя " + (wi + 1) +
+    (vids.length > 1 ? ` · ${vidIdx[wi] + 1}/${vids.length}` : "");
+  card.querySelector("[data-title]").textContent = v.title;
+  card.querySelector("[data-meta]").textContent =
+    v.kind === "youtube" ? `${v.channel} · ${v.level}` : v.meta;
+  card.querySelector("[data-why]").textContent = v.why;
+  const tip = card.querySelector("[data-tip]");
+  if (v.kind === "anime") {
+    tip.innerHTML = `🔤 <b>Субтитры:</b> скачайте <b>.ass</b> с jimaku.cc (кнопка «Субтитры») → на сайте с аниме нажмите <b>Ctrl+Shift+F</b> и выберите файл с субтитрами → сверху через asbplayer поставьте задержку <b>−9,5 с</b>, чтобы субтитры совпали с видеорядом.`;
+  } else {
+    tip.innerHTML = `🔤 <b>Субтитры:</b> ничего настраивать не нужно — японские субтитры включаются в настройках расширения.`;
+  }
+  card.querySelector(".vid-nav").style.display = vids.length > 1 ? "" : "none";
+  card.querySelector(".vid-tabs").innerHTML = vids.map((x, i) =>
+    `<button class="vid-tab${i === vidIdx[wi] ? " active" : ""}" data-vtab="${i}">${x.kind === "anime" ? "Аниме" : "YouTube"}</button>`).join("");
+  const acts = card.querySelector("[data-actions]");
+  acts.innerHTML = v.kind === "youtube"
+    ? `<a class="btn primary" data-video-link href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Смотреть на YouTube ↗</a>
+       <button class="btn ghost" data-guide>Как настроить майнинг</button>`
+    : `<a class="btn primary" data-video-link href="${v.url}" target="_blank" rel="noopener">Смотреть ↗</a>
+       <a class="btn ghost" data-video-link href="${v.subs}" target="_blank" rel="noopener">Субтитры .ass ↗</a>
+       <button class="btn ghost" data-guide>Как настроить майнинг</button>`;
+  applyVideoLock(document.querySelector(`.week[data-week="${wi}"]`), done());
+}
+
+/* kanji wall */
+document.getElementById("wall").innerHTML = KANJI.map(([ch, mean]) =>
+  `<a class="kj-tile" href="${NM}/kanji/${encodeURIComponent(ch)}" target="_blank" rel="noopener">
+     <b class="jp">${ch}</b><span>${esc(mean)}</span></a>`).join("");
+
+/* ---------------- progress ---------------- */
+const STORE = "nm-plans-demo-progress";
+const SCORE_STORE = "nm-plans-demo-scores";
+const UNLOCK_STORE = "nm-plans-demo-unlocked";
+const done = () => { try { return new Set(JSON.parse(localStorage.getItem(STORE) || "[]")); } catch { return new Set(); } };
+const save = set => localStorage.setItem(STORE, JSON.stringify([...set]));
+const scores = () => { try { return JSON.parse(localStorage.getItem(SCORE_STORE) || "{}"); } catch { return {}; } };
+const saveScore = (key, val) => { const all = scores(); all[key] = val; localStorage.setItem(SCORE_STORE, JSON.stringify(all)); };
+const dayCards = () => [...document.querySelectorAll(".day")];
+const need = total => Math.ceil(total * 0.75);
+const forceUnlocked = () => localStorage.getItem(UNLOCK_STORE) === "1";
+
+function applyVideoLock(week, set) {
+  const wi = Number(week.dataset.week);
+  const previousWeeksDone = [...document.querySelectorAll(".week")]
+    .filter(prev => Number(prev.dataset.week) < wi)
+    .every(prev => [...prev.querySelectorAll(".day")].every(day => set.has(day.dataset.key)));
+  const videoUnlocked = wi === 0 || previousWeeksDone || forceUnlocked();
+  const videoCard = week.querySelector(".mine-card");
+  videoCard.classList.toggle("video-locked", !videoUnlocked);
+  week.querySelectorAll("[data-video-link]").forEach(videoLink => {
+    if (!videoUnlocked) {
+      videoLink.dataset.href = videoLink.dataset.href || videoLink.getAttribute("href");
+      videoLink.removeAttribute("href");
+      videoLink.setAttribute("aria-disabled", "true");
+      videoLink.setAttribute("tabindex", "-1");
+    } else {
+      const href = videoLink.dataset.href || videoLink.getAttribute("href");
+      if (href) videoLink.setAttribute("href", href);
+      videoLink.removeAttribute("aria-disabled");
+      videoLink.removeAttribute("tabindex");
+    }
+  });
+}
+
+function refresh() {
+  const set = done();
+  const sc = scores();
+  const cards = dayCards();
+  cards.forEach((card, i) => {
+    const key = card.dataset.key;
+    const isDone = set.has(key);
+    const prevDone = i === 0 || set.has(cards[i - 1].dataset.key);
+    const unlocked = isDone || prevDone || forceUnlocked();
+    const score = sc[key];
+    card.classList.toggle("done", isDone);
+    card.classList.toggle("locked", !unlocked);
+    card.querySelector(".day-state").textContent = isDone ? "✓" : (unlocked ? i + 1 : "🔒");
+    const btn = card.querySelector(".test-btn");
+    btn.disabled = !unlocked;
+    btn.textContent = isDone
+      ? (score ? `✓ Тест сдан · ${score.correct}/${score.total}` : "✓ Тест сдан")
+      : "Пройти тест";
+    const lock = card.querySelector(".lock-note span");
+    if (lock) lock.innerHTML = `Сначала сдайте тест <b>дня ${i}</b> — он откроет этот день.`;
+  });
+  document.querySelectorAll(".week").forEach(week => {
+    const wi = Number(week.dataset.week);
+    const keys = [...week.querySelectorAll(".day")].map(c => c.dataset.key);
+    const n = keys.filter(k => set.has(k)).length;
+    document.getElementById("wp" + wi).textContent = `${n} / ${keys.length}`;
+
+    applyVideoLock(week, set);
+  });
+  const label = document.getElementById("main-progress-label");
+  const bar = document.getElementById("main-progress");
+  label.textContent = `${set.size} / 42 дней`;
+  bar.style.width = (set.size / 42 * 100) + "%";
+  const btn = document.getElementById("continue-btn");
+  const next = cards.find(c => !set.has(c.dataset.key));
+  btn.textContent = next ? "Продолжить: день " + (cards.indexOf(next) + 1) : "План пройден 🎉";
+}
+
+/* ---------------- quiz ---------------- */
+const G_ENTRIES = Object.entries(G).map(([slug, [form, meaning, lvl]]) => ({ slug, form, meaning, lvl }));
+const KJ_ENTRIES = KANJI.map(([ch, mean]) => ({ ch, mean }));
+const shuffle = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+function pickOptions(correct, pool) {
+  const opts = [correct];
+  for (const v of shuffle(pool)) {
+    if (opts.length >= 4) break;
+    if (!opts.includes(v)) opts.push(v);
+  }
+  return shuffle(opts);
+}
+const meaningOptions = correct => pickOptions(correct, G_ENTRIES.map(e => e.meaning));
+const formOptions = correct => pickOptions(correct, G_ENTRIES.map(e => e.form));
+const kanjiOptions = correct => pickOptions(correct, KJ_ENTRIES.map(e => e.mean));
+
+const gMeaningQ = slug => {
+  const [form, meaning] = G[slug];
+  return { html: `Что значит <b class="jp">${esc(form)}</b>?`, options: meaningOptions(meaning), answer: meaning };
+};
+const gFormQ = slug => {
+  const [form, meaning] = G[slug];
+  return { html: `Какая конструкция значит «${esc(meaning)}»?`, options: formOptions(form), answer: form };
+};
+const kanjiQ = ch => {
+  const mean = (KANJI.find(k => k[0] === ch) || [ch, ""])[1];
+  return { html: `Что означает кандзи <b class="jp kj-big">${ch}</b>?`, options: kanjiOptions(mean), answer: mean };
+};
+
+function buildQuiz(key) {
+  const meta = DAY_META[key];
+  const weekG = [...new Set(meta.week.days.flatMap(d => d.g || []))];
+  const dayG = meta.day.g || weekG;
+  const cand = [];
+  if (meta.day.final) {
+    shuffle([...G_ENTRIES]).slice(0, 5).forEach(e => cand.push(gMeaningQ(e.slug)));
+    shuffle([...G_ENTRIES]).slice(0, 3).forEach(e => cand.push(gFormQ(e.slug)));
+    shuffle([...KJ_ENTRIES]).slice(0, 2).forEach(e => cand.push(kanjiQ(e.ch)));
+  } else {
+    dayG.forEach(slug => cand.push(gMeaningQ(slug)));
+    meta.kanji.forEach(ch => cand.push(kanjiQ(ch)));
+    dayG.forEach(slug => cand.push(gFormQ(slug)));
+    shuffle(weekG.filter(s => !dayG.includes(s))).slice(0, 4).forEach(slug => cand.push(gMeaningQ(slug)));
+  }
+  const target = meta.day.final ? 10 : 5;
+  const seen = new Set();
+  const qs = [];
+  for (const q of shuffle(cand)) {
+    if (qs.length >= target) break;
+    if (seen.has(q.html)) continue;
+    seen.add(q.html);
+    qs.push(q);
+  }
+  return qs;
+}
+
+let quiz = null;
+const overlay = document.getElementById("quiz");
+const qBody = document.getElementById("quiz-body");
+const qTitle = document.getElementById("quiz-title");
+const qKicker = document.getElementById("quiz-kicker");
+
+function openQuiz(key) {
+  quiz = { key, qs: buildQuiz(key), i: 0, correct: 0, mistakes: [], picked: false };
+  qTitle.textContent = "День " + DAY_META[key].num;
+  qKicker.textContent = DAY_META[key].day.final ? "Финальный экзамен" : "Проверочный тест дня";
+  overlay.hidden = false;
+  document.body.classList.add("quiz-open");
+  renderQuestion();
+}
+
+function closeQuiz() {
+  overlay.hidden = true;
+  document.body.classList.remove("quiz-open");
+  quiz = null;
+}
+
+function renderQuestion() {
+  const { qs, i } = quiz;
+  const q = qs[i];
+  qBody.innerHTML = `
+    <div class="quiz-meter"><i style="width:${i / qs.length * 100}%"></i></div>
+    <div class="quiz-count"><span>Вопрос ${i + 1} из ${qs.length}</span><span>нужно ${need(qs.length)} из ${qs.length}</span></div>
+    <div class="quiz-q">${q.html}</div>
+    <div class="quiz-opts">${q.options.map((o, n) =>
+      `<button class="quiz-opt" data-opt="${n}"><span class="key">${n + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <div class="quiz-actions"><button class="btn primary" id="quiz-next" disabled>Далее →</button></div>`;
+  qBody.querySelectorAll(".quiz-opt").forEach(btn => btn.onclick = () => {
+    if (quiz.picked) return;
+    quiz.picked = true;
+    const chosen = q.options[+btn.dataset.opt];
+    const ok = chosen === q.answer;
+    if (ok) quiz.correct++;
+    else quiz.mistakes.push({ html: q.html, answer: q.answer, chosen });
+    qBody.querySelectorAll(".quiz-opt").forEach((b, n) => {
+      b.disabled = true;
+      const val = q.options[n];
+      if (val === q.answer) b.classList.add("correct");
+      else if (val === chosen) b.classList.add("wrong");
+    });
+    const nextBtn = document.getElementById("quiz-next");
+    nextBtn.disabled = false;
+    nextBtn.textContent = quiz.i === quiz.qs.length - 1 ? "Результат →" : "Далее →";
+    nextBtn.focus();
+  });
+  document.getElementById("quiz-next").onclick = () => {
+    if (quiz.i < quiz.qs.length - 1) {
+      quiz.i++;
+      quiz.picked = false;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  };
+}
+
+function showResult() {
+  const { key, qs, correct, mistakes } = quiz;
+  const total = qs.length;
+  const pass = correct >= need(total);
+  const already = done().has(key);
+  if (pass) {
+    const set = done();
+    set.add(key);
+    save(set);
+    saveScore(key, { correct, total });
+    refresh();
+  }
+  const cards = dayCards();
+  const idx = cards.findIndex(c => c.dataset.key === key);
+  const hasNext = idx >= 0 && idx < cards.length - 1;
+  const num = DAY_META[key].num;
+  const title = pass
+    ? (already ? `День ${num} уже был закрыт — тест сдан повторно.` : (hasNext ? `День ${num} закрыт. День ${num + 1} открыт — можно двигаться дальше.` : "План пройден! Все 42 дня закрыты. 🎉"))
+    : (already ? `Пересдача не сдана, но день ${num} уже закрыт — прогресс не отменяется.` : `Нужно ${need(total)} из ${total}. Разберите ошибки и попробуйте снова — день останется закрытым.`);
+  qBody.innerHTML = `
+    <div class="quiz-result">
+      <span class="quiz-badge ${pass ? "ok" : "bad"}">${pass ? "Тест сдан" : (already ? "Пересдача" : "Пока не сдано")}</span>
+      <div class="quiz-score ${pass ? "ok" : "bad"}">${correct} / ${total}</div>
+      <p>${title}</p>
+      ${mistakes.length ? `<div class="quiz-mistakes">${mistakes.map(m =>
+        `<div class="m">${m.html}<br>Правильно: <b>${esc(m.answer)}</b> · ваш ответ: ${esc(m.chosen)}</div>`).join("")}</div>` : ""}
+      <div class="quiz-actions">
+        ${pass && hasNext ? `<button class="btn primary" id="quiz-go">К дню ${num + 1} →</button>` : ""}
+        ${pass && !hasNext ? `<a class="btn primary" href="${NM}/jlpt?level=N5" target="_blank" rel="noopener">Пробник JLPT N5 ↗</a>` : ""}
+        ${!pass ? `<button class="btn primary" id="quiz-retry">Пройти заново</button>` : ""}
+        <button class="btn ghost" id="quiz-finish">${pass ? "Закрыть" : "Позже"}</button>
+      </div>
+    </div>`;
+  const go = document.getElementById("quiz-go");
+  if (go) go.onclick = () => {
+    const nextCard = cards[idx + 1];
+    closeQuiz();
+    if (nextCard) jumpToCard(nextCard);
+  };
+  const retry = document.getElementById("quiz-retry");
+  if (retry) retry.onclick = () => openQuiz(key);
+  document.getElementById("quiz-finish").onclick = () => {
+    const nextCard = pass && hasNext ? cards[idx + 1] : null;
+    closeQuiz();
+    if (nextCard) jumpToCard(nextCard);
+  };
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-test]");
+  if (btn && !btn.disabled) openQuiz(btn.dataset.test);
+});
+document.getElementById("quiz-close").onclick = closeQuiz;
+overlay.addEventListener("click", e => { if (e.target === overlay) closeQuiz(); });
+
+/* mining guide */
+const guideOverlay = document.getElementById("guide");
+const openGuide = () => { guideOverlay.hidden = false; document.body.classList.add("quiz-open"); };
+const closeGuide = () => { guideOverlay.hidden = true; document.body.classList.remove("quiz-open"); };
+document.getElementById("guide-btn").onclick = openGuide;
+document.getElementById("guide-close").onclick = closeGuide;
+document.getElementById("guide-done").onclick = closeGuide;
+guideOverlay.addEventListener("click", e => { if (e.target === guideOverlay) closeGuide(); });
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-guide]")) openGuide();
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!guideOverlay.hidden) closeGuide();
+  else if (!overlay.hidden) closeQuiz();
+});
+
+document.getElementById("reset-btn").onclick = () => {
+  localStorage.removeItem(STORE);
+  localStorage.removeItem(SCORE_STORE);
+  localStorage.removeItem(UNLOCK_STORE);
+  refreshUnlockBtn();
+  refresh();
+};
+
+/* разблокировка всех дней — демо-режим: замки сняты, дни не отмечены пройденными */
+const unlockBtn = document.getElementById("unlock-all");
+function refreshUnlockBtn() {
+  unlockBtn.textContent = forceUnlocked() ? "вернуть замки" : "разблокировать всё";
+}
+unlockBtn.onclick = () => {
+  if (forceUnlocked()) localStorage.removeItem(UNLOCK_STORE);
+  else localStorage.setItem(UNLOCK_STORE, "1");
+  refreshUnlockBtn();
+  refresh();
+};
+refreshUnlockBtn();
+
+function jumpToCard(card) {
+  card.closest(".week").classList.remove("closed");
+  setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+}
+
+function jumpToNext() {
+  const cards = dayCards();
+  const next = cards.find(c => !done().has(c.dataset.key));
+  if (!next) return;
+  jumpToCard(next);
+}
+document.getElementById("continue-btn").onclick = jumpToNext;
+document.getElementById("start-btn").onclick = jumpToNext;
+
+/* weeks accordion */
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-toggle]");
+  if (btn) document.querySelector(`.week[data-week="${btn.dataset.toggle}"]`).classList.toggle("closed");
+});
+let allOpen = false;
+document.getElementById("toggle-all").onclick = () => {
+  allOpen = !allOpen;
+  document.querySelectorAll(".week").forEach(w => w.classList.toggle("closed", !allOpen));
+  document.getElementById("toggle-all").textContent = allOpen ? "свернуть все" : "развернуть все";
+};
+
+/* стрелки и вкладки слайдера видео */
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-vtab]");
+  const arrow = e.target.closest("[data-vprev],[data-vnext]");
+  if (!tab && !arrow) return;
+  const card = (tab || arrow).closest(".mine-card");
+  const wi = Number(card.dataset.vweek);
+  const vids = WEEKS[wi].videos;
+  if (tab) vidIdx[wi] = Number(tab.dataset.vtab);
+  else if (arrow.matches("[data-vnext]")) vidIdx[wi] = (vidIdx[wi] + 1) % vids.length;
+  else vidIdx[wi] = (vidIdx[wi] - 1 + vids.length) % vids.length;
+  renderSlide(wi);
+});
+
+refresh();
+WEEKS.forEach((_, wi) => renderSlide(wi));
+</script>
+</body>
+</html>
