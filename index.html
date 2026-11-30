@@ -101,7 +101,7 @@ button{font:inherit;cursor:pointer}
 .plan-card .tags{display:flex;gap:8px;flex-wrap:wrap}
 .plan-card h3{font-size:22px;letter-spacing:-.02em}
 .plan-card .sub{color:var(--text-2);font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .stat{
   background:var(--tile);border:1px solid var(--line);border-radius:12px;
   padding:9px 6px;text-align:center;
@@ -145,8 +145,16 @@ button{font:inherit;cursor:pointer}
 .week{display:flex;flex-direction:column;gap:10px}
 .week-head-btn{
   width:100%;text-align:left;display:flex;align-items:center;gap:16px;
-  padding:16px 20px;background:var(--card);border:1px solid var(--line);
+  padding:16px 20px;border:1px solid var(--line);
   border-radius:var(--r-card);transition:.15s;
+  background-color:var(--card);
+  /* неделя = своя полоса цельной картины; 100% auto: ширина полосы всегда равна шапке → стыки недель бесшовны */
+  background-image:
+    linear-gradient(90deg, rgba(250,250,252,.95) 0%, rgba(250,250,252,.86) 40%, rgba(250,250,252,.55) 72%, rgba(250,250,252,.32) 100%),
+    var(--week-img, url("hokusai.jpg"));
+  background-size:auto,100% auto;
+  background-position:0 0,50% 50%;
+  background-repeat:no-repeat;
 }
 .week-head-btn:hover{border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
 .week-num{
@@ -158,8 +166,16 @@ button{font:inherit;cursor:pointer}
 .week-title h3{font-size:17.5px;letter-spacing:-.01em}
 .week-title .meta{margin-top:5px;display:flex;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--text-3)}
 .week-right{display:flex;align-items:center;gap:12px}
-.week-progress{font-size:12.5px;color:var(--text-3);white-space:nowrap}
-.chev{transition:.2s;color:var(--text-3)}
+.week-progress{
+  font-size:12.5px;color:var(--text-2);white-space:nowrap;padding:4px 10px;border-radius:999px;
+  background:color-mix(in srgb, var(--tile) 82%, transparent);border:1px solid var(--line);
+  backdrop-filter:blur(4px);
+}
+.chev{
+  transition:.2s;color:var(--text-2);padding:4px 8px;border-radius:999px;
+  background:color-mix(in srgb, var(--tile) 82%, transparent);border:1px solid var(--line);
+  backdrop-filter:blur(4px);
+}
 .week.closed .chev{transform:rotate(-90deg)}
 .week-days-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
 .week.closed .week-days-wrap{grid-template-rows:0fr}
@@ -196,7 +212,23 @@ button{font:inherit;cursor:pointer}
   font-size:13px;font-weight:600;color:var(--accent-text);transition:.15s;
 }
 .cd-link:hover{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 6%, transparent)}
+.tk-link:hover{border-color:var(--info);background:color-mix(in srgb, var(--info) 6%, transparent)}
 .cd-link .jp{color:var(--text-3);font-weight:400}
+/* карусель ссылок одного источника: ‹ кнопка › + точки снизу */
+.cd-carousel{display:flex;flex-direction:column;gap:5px}
+.cd-row{display:flex;align-items:stretch;gap:5px}
+.cd-arrow{
+  flex:0 0 auto;width:26px;padding:0;border:1px dashed var(--line-strong);border-radius:12px;
+  background:var(--tile);font-size:15px;line-height:1;color:var(--text-3);cursor:pointer;transition:.15s;
+}
+.cd-arrow:hover{color:var(--accent-text);border-color:var(--accent);background:color-mix(in srgb, var(--accent) 6%, transparent)}
+.tk-theme .cd-arrow:hover{color:var(--info);border-color:var(--info);background:color-mix(in srgb, var(--info) 6%, transparent)}
+.cd-slot{flex:1;display:flex;min-width:0}
+.cd-slot .cd-link{flex:1}
+.cd-dots{display:flex;gap:5px;justify-content:center}
+.cd-dot{width:5px;height:5px;border-radius:50%;background:var(--line-strong);transition:.15s;cursor:pointer}
+.cd-dot.on{background:var(--accent)}
+.tk-theme .cd-dot.on{background:var(--info)}
 .kj-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .kj-row .lbl{font-size:12px;color:var(--text-3);margin-right:2px}
 .kj{
@@ -474,6 +506,8 @@ html{-webkit-text-size-adjust:100%}
   .week-right{margin-left:auto}
 }
 @media (max-width:760px){
+  /* узкий экран: шапка выше полосы → заливаем cover (бесшовность уступает заполнению) */
+  .week-head-btn{background-size:auto,cover}
   .app-bar-in{height:54px;padding:0 14px;gap:10px}
   .nav{display:none}
   .logo{font-size:17px;gap:6px}
@@ -487,7 +521,7 @@ html{-webkit-text-size-adjust:100%}
   .plan-card::after{font-size:34px;top:10px;right:10px}
   .plan-card h3{font-size:20px}
   .plan-card .sub{font-size:13px}
-  .stats{gap:6px}
+  .stats{gap:6px;grid-template-columns:repeat(3,1fr)}
   .stat{padding:8px 4px}
   .stat b{font-size:16px}
   .stat span{font-size:10.5px;line-height:1.25}
@@ -532,6 +566,7 @@ html{-webkit-text-size-adjust:100%}
   .g-item .f{font-size:16px}
   .g-item .m{font-size:12.5px}
   .cd-link{padding:9px 10px;font-size:12.5px}
+  .cd-arrow{width:22px}
   .kj{width:40px;height:42px}
   .lock-note{font-size:12.5px;padding:9px 10px}
   .final-body{font-size:13px}
@@ -636,6 +671,7 @@ html{-webkit-text-size-adjust:100%}
         <div class="stat"><b>80</b><span>кандзи</span></div>
         <div class="stat"><b>~450</b><span>слов</span></div>
         <div class="stat"><b>20</b><span>уроков Cure Dolly</span></div>
+        <div class="stat"><b>25</b><span>глав Tae Kim</span></div>
       </div>
       <div class="progress-row">
         <div class="progress"><i id="main-progress"></i></div>
@@ -652,7 +688,7 @@ html{-webkit-text-size-adjust:100%}
     <h2>Как устроен день <span class="jp">毎日の流れ</span></h2>
     <div class="steps">
       <div class="step"><span class="n">01</span><b>Повторение SRS</b><span>очередь Naminori · 15 мин</span></div>
-      <div class="step"><span class="n">02</span><b>Грамматика</b><span>2–3 конструкции + урок Cure Dolly · 40–50 мин</span></div>
+      <div class="step"><span class="n">02</span><b>Грамматика</b><span>2–3 конструкции + урок Cure Dolly или глава Tae Kim · 40–50 мин</span></div>
       <div class="step"><span class="n">03</span><b>Кандзи</b><span>2–3 знака: чтения, слова, черты · 20 мин</span></div>
       <div class="step"><span class="n">04</span><b>Слова</b><span>10–12 из колоды уровня · 20 мин</span></div>
       <div class="step"><span class="n">05</span><b>Практика</b><span>2–3 своих предложения вслух · 10 мин</span></div>
@@ -662,7 +698,7 @@ html{-webkit-text-size-adjust:100%}
 
   <div class="weeks-head">
     <h2>План по неделям</h2>
-    <span class="hint">день открывается после сдачи теста предыдущего · каждый пункт ведёт на реальную страницу сайта</span>
+    <span class="hint">день открывается после сдачи теста предыдущего · каждый пункт ведёт на реальную страницу: сайт, урок Cure Dolly или глава гайда Тэ Кима</span>
     <button class="toggle-all" id="unlock-all" title="Демо-режим: снять замки со всех дней, не отмечая их пройденными">разблокировать всё</button>
     <button class="toggle-all" id="toggle-all">развернуть все</button>
   </div>
@@ -735,6 +771,37 @@ html{-webkit-text-size-adjust:100%}
 <script>
 const NM = "https://naminori.fun";
 const CURE = "https://kellenok.github.io/cure-script/ru";
+const TAE = "https://vandal.sdf-eu.org/JapaneseGuide";   // русское зеркало гайда Tae Kim
+
+/* Тэ Ким: ключ → [файл страницы, заголовок раздела] */
+const TK = {
+  "copula":["copula","Декларирование равенства （です・だ・じゃない）"],
+  "particles":["particles","Введение в частицы （は、も、が）"],
+  "particles2":["particles2","Частицы с глаголами （を、に、へ、で）"],
+  "particles3":["particles3","Частицы с существительными （と、や、の）"],
+  "question":["question","Вопросительная частица （か）"],
+  "polite":["polite","Вежливая форма и основа глагола （～です、～ます）"],
+  "negverb":["negverb","Отрицательные глаголы （ない-форма）"],
+  "pastverb":["pastverb","Прошедшее время глаголов （た-форма）"],
+  "verbs":["verbs","Основное о глаголах"],
+  "adjectives":["adjectives","Прилагательные （い・な・好き）"],
+  "subclause":["subclause","Придаточные предложения и порядок слов"],
+  "compound":["compound","Сложносочиненные предложения （て-форма、から、ので）"],
+  "enduring":["enduring","Другие использования て-формы （～ている、～てある）"],
+  "potential":["potential","Потенциальная форма"],
+  "surunaru":["surunaru","する и なる с частицей に （～になる・～にする）"],
+  "desire":["desire","Выражение желаний （たい・ほしい・ましょう）"],
+  "haveto":["haveto","Долженствование （～てもいい・～てはいけない・～なければ）"],
+  "quotation":["quotation","Цитирование （と、って）"],
+  "favor":["favor","Даем и принимаем （あげる・くれる・もらう）"],
+  "requests":["requests","Просьбы и приказы （～ください・～ないでください）"],
+  "numbers":["numbers","Числительные и счет"],
+  "genericnoun":["genericnoun","Субстантиваторы （こと、ところ、もの）"],
+  "certainty":["certainty","Степень уверенности （でしょう、かもしれない）"],
+  "amount":["amount","Указание количества （だけ、しか、ばかり、すぎる）"],
+  "compare":["compare","Сравнения （より、の方）"],
+  "timeaction2":["timeaction2","Временные ограничения （ながら、ばかり）"],
+};
 
 /* slug: [форма, значение, уровень] */
 const G = {
@@ -887,12 +954,12 @@ const WEEKS = [
      why:"Тур по гостиной: です・は・の, ここ・そこ и предметы дома. Медленная речь с картинками — смотрится без перевода."}, ANIME],
    kanji:"一 人 二 十 日 月 入 上 中 万 分 大 三 今",
    days:[
-     {g:["desu","wa-topic"], cd:"1"},
-     {g:["o-object","mo-inclusion"], cd:"2"},
-     {g:["ga-subject","no-possessive"], cd:"3"},
+     {g:["desu","wa-topic"], cd:"1", tk:["copula","particles"]},
+     {g:["o-object","mo-inclusion"], cd:"2", tk:["particles2","particles"]},
+     {g:["ga-subject","no-possessive"], cd:"3", tk:["particles","particles3"]},
      {g:["kore-sore-are","kono-sono-ano"], cd:"20"},
-     {g:["koko-soko-asoko","ja-arimasen"]},
-     {g:["ka-question","ne-yo"]},
+     {g:["koko-soko-asoko","ja-arimasen"], tk:["copula"]},
+     {g:["ka-question","ne-yo"], tk:["question"]},
      {review:"12 конструкций недели + 14 кандзи + слова недели", test:"Тест: 10 предложений о себе и семье"},
    ]},
   {theme:"Частицы места/времени + ます-формы глагола", vocab:"Числа, время, еда, покупки",
@@ -900,12 +967,12 @@ const WEEKS = [
      why:"Магазин: числа, деньги, これをください и ます-формы. Лексика еды и покупок ровно из этой недели."}, ANIME],
    kanji:"円 女 子 九 八 七 本 下 年 千 出 五 水 土",
    days:[
-     {g:["masu","masen"], cd:"4"},
-     {g:["ni-time","ni-direction"], cd:"8"},
-     {g:["e-direction","de-place"]},
-     {g:["de-means","kara-made"]},
-     {g:["mashou","masen-ka","mashou-ka"], cd:"17"},
-     {g:["to-and","ya-etc","nado"], cd:"8b"},
+     {g:["masu","masen"], cd:"4", tk:["polite"]},
+     {g:["ni-time","ni-direction"], cd:"8", tk:["particles2"]},
+     {g:["e-direction","de-place"], tk:["particles2"]},
+     {g:["de-means","kara-made"], tk:["particles2"]},
+     {g:["mashou","masen-ka","mashou-ka"], cd:"17", tk:["desire"]},
+     {g:["to-and","ya-etc","nado"], cd:"8b", tk:["particles3"]},
      {g:["arimasu-imasu","position-words"], review:"Повторение недели + кандзи + слова"},
    ]},
   {theme:"Прилагательные и желания", vocab:"Описание вещей, хобби, умения",
@@ -913,11 +980,11 @@ const WEEKS = [
      why:"Любимая книга: 好き, い- и な-прилагательные, описание впечатлений. Хобби-лексика и оценка вещей."}, ANIME],
    kanji:"小 山 生 六 木 気 四 川 何 友 午 行 火 見",
    days:[
-     {g:["i-adjectives","na-adjectives"], cd:"6"},
-     {g:["ku-nai","katta","ku-nakatta"], cd:"7"},
-     {g:["ga-suki","ga-jouzu-heta","sugiru"]},
-     {g:["tai","ga-hoshii"], cd:"9"},
-     {g:["koto-ga-dekiru"], cd:"10"},
+     {g:["i-adjectives","na-adjectives"], cd:"6", tk:["adjectives"]},
+     {g:["ku-nai","katta","ku-nakatta"], cd:"7", tk:["adjectives"]},
+     {g:["ga-suki","ga-jouzu-heta","sugiru"], tk:["adjectives"]},
+     {g:["tai","ga-hoshii"], cd:"9", tk:["desire"]},
+     {g:["koto-ga-dekiru"], cd:"10", tk:["potential"]},
      {review:"Закрепление: описание своей комнаты или города (5–7 фраз вслух)"},
      {review:"Все прилагательные недели + кандзи", test:"Тест: 15 предложений с прилагательными"},
    ]},
@@ -926,12 +993,12 @@ const WEEKS = [
      why:"Утренний распорядок: て-форма, 〜ています и 〜てから. Каждый глагол показан действием — легко майнить."}, ANIME],
    kanji:"外 先 名 父 白 来 百 天 母 北 左 右 毎 半",
    days:[
-     {g:["te-form"], cd:"5"},
-     {g:["te-kudasai","naide-kudasai"], cd:"7.5"},
-     {g:["te-imasu"], cd:"21"},
-     {g:["temo-ii","te-wa-ikemasen"]},
+     {g:["te-form"], cd:"5", tk:["compound"]},
+     {g:["te-kudasai","naide-kudasai"], cd:"7.5", tk:["requests"]},
+     {g:["te-imasu"], cd:"21", tk:["enduring"]},
+     {g:["temo-ii","te-wa-ikemasen"], tk:["haveto"]},
      {g:["mae-ni","te-kara"]},
-     {g:["toki","ato-de","nagara"]},
+     {g:["toki","ato-de","nagara"], tk:["timeaction2"]},
      {review:"Все конструкции недели + кандзи", test:"Тест: просьбы, запреты, планы на день"},
    ]},
   {theme:"Опыт, причины, изменения состояния", vocab:"Путешествия, причины, погода",
@@ -939,12 +1006,12 @@ const WEEKS = [
      why:"Прогулка по Асакусе: に・へ・で, направления и транспорт. Городская лексика для путешествий."}, ANIME],
    kanji:"男 国 車 前 金 東 学 後 長 休 時 西 食 書",
    days:[
-     {g:["ta-koto-ga-aru","tari-tari"]},
-     {g:["ku-naru-ni-naru"]},
-     {g:["deshou","n-desu"]},
-     {g:["kara-reason","demo","node"], cd:"23"},
-     {g:["soshite","dakara","kedo"]},
-     {g:["plain-form","nai-form","ta-form"]},
+     {g:["ta-koto-ga-aru","tari-tari"], tk:["genericnoun","compound"]},
+     {g:["ku-naru-ni-naru"], tk:["surunaru"]},
+     {g:["deshou","n-desu"], tk:["certainty","compound"]},
+     {g:["kara-reason","demo","node"], cd:"23", tk:["compound"]},
+     {g:["soshite","dakara","kedo"], tk:["compound"]},
+     {g:["plain-form","nai-form","ta-form"], tk:["negverb","pastverb"]},
      {review:"Все конструкции недели + кандзи", test:"Тест: 20 предложений с причинами и объяснениями"},
    ]},
   {theme:"Сравнения, счёт, мостик в N4", vocab:"Сравнения, счёт, школа + добор слов",
@@ -952,12 +1019,12 @@ const WEEKS = [
      why:"Школьный рюкзак: школьные предметы, счётные суффиксы и сравнение размеров. Мостик к N4."}, ANIME],
    kanji:"雨 校 高 間 南 話 電 聞 読 語",
    days:[
-     {g:["yori","ichiban","hou-ga-ii"], cd:"35"},
-     {g:["dake","mada","mou","shika-nai"], cd:"33"},
-     {g:["counters","kurai-goro"], cd:"71"},
-     {g:["ageru-kureru-morau","issho-ni","amari-nai"], cd:"11"},
-     {g:["o-movement","de-cause","zenzen-nai","mada-te-imasen","dareka-nanika","daremo-nanimo"]},
-     {g:["nakereba-naranai","ni-suru","kata","tsumori","to-iu-quote","relative-clauses","no-nominalization"]},
+     {g:["yori","ichiban","hou-ga-ii"], cd:"35", tk:["compare"]},
+     {g:["dake","mada","mou","shika-nai"], cd:"33", tk:["amount"]},
+     {g:["counters","kurai-goro"], cd:"71", tk:["numbers"]},
+     {g:["ageru-kureru-morau","issho-ni","amari-nai"], cd:"11", tk:["favor"]},
+     {g:["o-movement","de-cause","zenzen-nai","mada-te-imasen","dareka-nanika","daremo-nanimo"], tk:["particles2","enduring"]},
+     {g:["nakereba-naranai","ni-suru","kata","tsumori","to-iu-quote","relative-clauses","no-nominalization"], tk:["haveto","surunaru","quotation","subclause"]},
      {final:"Мини-экзамен: все 68 конструкций N5 · все 80 кандзи · чтение 2–3 коротких текстов · рассказ о себе (5–7 предложений)"},
    ]},
 ];
@@ -975,6 +1042,39 @@ const cdLink = num => {
   return `<a class="cd-link" href="${CURE}/${slug}.html" target="_blank" rel="noopener">
     <span>📺</span><span><b>Cure Dolly ${num}</b> · ${esc(title)}</span><span class="jp" style="margin-left:auto">↗</span></a>`;
 };
+const tkLink = key => {
+  const [file, title] = TK[key];
+  return `<a class="cd-link tk-link" href="${TAE}/${file}.html" target="_blank" rel="noopener" title="Глава из гайда Тэ Кима (русское зеркало)">
+    <span>📖</span><span><b>Tae Kim</b> · ${esc(title)}</span><span class="jp" style="margin-left:auto">↗</span></a>`;
+};
+/* несколько тем одного источника → одна кнопка с ‹ › и точками */
+const carousel = (links, theme) => `
+  <div class="cd-carousel${theme === "tk" ? " tk-theme" : ""}" data-idx="0">
+    <div class="cd-row">
+      <button class="cd-arrow" data-dir="-1" aria-label="Предыдущая тема">‹</button>
+      <div class="cd-slot"></div>
+      <button class="cd-arrow" data-dir="1" aria-label="Следующая тема">›</button>
+    </div>
+    <div class="cd-dots">${links.map(() => `<i class="cd-dot"></i>`).join("")}</div>
+    <div class="cd-store" hidden>${links.join("")}</div>
+  </div>`;
+const mountCarousel = car => {
+  const idx = +car.dataset.idx || 0;
+  const store = car.querySelectorAll(".cd-store .cd-link");
+  car.querySelector(".cd-slot").replaceChildren(store[idx].cloneNode(true));
+  car.querySelectorAll(".cd-dot").forEach((d, i) => d.classList.toggle("on", i === idx));
+};
+document.addEventListener("click", e => {
+  const car = e.target.closest(".cd-carousel");
+  if (!car) return;
+  if (e.target.closest(".cd-dot")) {
+    car.dataset.idx = [...car.querySelectorAll(".cd-dot")].indexOf(e.target.closest(".cd-dot"));
+  } else if (e.target.closest(".cd-arrow")) {
+    const n = car.querySelectorAll(".cd-store .cd-link").length;
+    car.dataset.idx = ((+car.dataset.idx || 0) + +e.target.closest(".cd-arrow").dataset.dir + n) % n;
+  } else return;
+  mountCarousel(car);
+});
 const kjLink = ch =>
   `<a class="kj jp" href="${NM}/kanji/${encodeURIComponent(ch)}" target="_blank" rel="noopener"><b>${ch}</b></a>`;
 
@@ -994,6 +1094,7 @@ WEEKS.forEach((week, wi) => {
     let badges = [];
     if (day.g) badges.push(`${day.g.length} конструкций`);
     if (day.cd) badges.push("Cure Dolly " + day.cd);
+    if (day.tk) badges.push("Tae Kim");
     if (kjSlice.length) badges.push(`${kjSlice.length} кандзи`);
     if (day.review) badges.push("🔁 повторение");
     if (day.final) badges.push("🏁 экзамен");
@@ -1007,14 +1108,18 @@ WEEKS.forEach((week, wi) => {
       </div>`;
     } else {
       const gHtml = day.g ? `<div class="g-list">${day.g.map(gLink).join("")}</div>` : "";
-      const cdHtml = day.cd ? cdLink(day.cd) : "";
+      const groups = [];
+      if (day.cd) groups.push({ links: [cdLink(day.cd)], theme: "cd" });
+      if (day.tk) groups.push({ links: day.tk.map(tkLink), theme: "tk" });
+      const srcHtml = groups.map(({ links, theme }) =>
+        links.length > 1 ? carousel(links, theme) : links[0]).join("");
       const kjHtml = kjSlice.length
         ? `<div class="kj-row"><span class="lbl">Кандзи:</span>${kjSlice.map(kjLink).join("")}</div>` : "";
       const wordsHtml = `<a class="cd-link words-link" href="${NM}/vocab?level=N5&new=1" target="_blank" rel="noopener" title="Откроется очередь новых слов N5 — берите 10–12 слов по теме дня">
         <span>📚</span><span><b>Слова N5:</b> 10–12 новых · «${esc(week.vocab)}»</span><span class="jp" style="margin-left:auto">↗</span></a>`;
       const testHtml = day.test ? `<div class="test">✅ ${esc(day.test)}</div>` : "";
       const reviewHtml = day.review ? `<div class="day-note">🔁 ${esc(day.review)}</div>` : "";
-      body = `<div class="day-body"><div class="day-main">${gHtml}${kjHtml}</div><div class="side">${cdHtml}${wordsHtml}${reviewHtml}${testHtml}</div></div>`;
+      body = `<div class="day-body"><div class="day-main">${gHtml}${kjHtml}</div><div class="side">${srcHtml}${wordsHtml}${reviewHtml}${testHtml}</div></div>`;
     }
     const cls = day.final ? " final-day" : (day.review && !day.g ? " review-day" : "");
     dayHtml += `<article class="day${cls}" data-key="${key}" data-num="${dayKey}">
@@ -1058,6 +1163,8 @@ WEEKS.forEach((week, wi) => {
   const section = document.createElement("section");
   section.className = "week" + (wi === 0 ? "" : " closed");
   section.dataset.week = wi;
+  /* каждая неделя — своя полоса «Большой волны»: 6 шапок складываются в одну цельную картину */
+  section.style.setProperty("--week-img", `url("week${wi + 1}.jpg")`);
   section.innerHTML = `
     <button class="week-head-btn" data-toggle="${wi}">
       <span class="week-num">Неделя ${wi + 1}</span>
@@ -1079,6 +1186,7 @@ WEEKS.forEach((week, wi) => {
     <div class="week-days-wrap"><div class="week-days-clip"><div class="week-days">${weekExtras}${dayHtml}</div></div></div>`;
   weeksEl.appendChild(section);
 });
+document.querySelectorAll(".cd-carousel").forEach(mountCarousel);
 
 /* слайдер «видео недели»: категории YouTube / Аниме + стрелки */
 function renderSlide(wi) {
