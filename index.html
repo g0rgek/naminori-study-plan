@@ -148,11 +148,11 @@ button{font:inherit;cursor:pointer}
   padding:16px 20px;border:1px solid var(--line);
   border-radius:var(--r-card);transition:.15s;
   background-color:var(--card);
-  /* неделя = своя полоса цельной картины; 100% auto: ширина полосы всегда равна шапке → стыки недель бесшовны */
+  /* неделя = своя полоса цельной картины: 8 шапок складываются в одну «Большую волну» */
   background-image:
     linear-gradient(90deg, rgba(250,250,252,.95) 0%, rgba(250,250,252,.86) 40%, rgba(250,250,252,.55) 72%, rgba(250,250,252,.32) 100%),
     var(--week-img, url("hokusai.jpg"));
-  background-size:auto,100% auto;
+  background-size:auto,100% 100%;
   background-position:0 0,50% 50%;
   background-repeat:no-repeat;
 }
@@ -615,6 +615,7 @@ html{-webkit-text-size-adjust:100%}
   .plan-card::after{display:none}
   .plan-card .tags .chip{font-size:11.5px;padding:3px 9px}
   .stats{grid-template-columns:repeat(2,1fr)}
+  .stats .stat:last-child:nth-child(odd){grid-column:1/-1}
   .stat{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:7px 8px;text-align:left}
   .stat b{display:inline;font-size:16px}
   .stat span{font-size:10.5px}
@@ -661,21 +662,21 @@ html{-webkit-text-size-adjust:100%}
     <div class="plan-card card">
       <div class="tags">
         <span class="chip lvl" style="--lvl:var(--n5)"><span class="jp">JLPT N5</span></span>
-        <span class="chip">42 дня</span>
+        <span class="chip">56 дней</span>
         <span class="chip">~1,5–2 ч в день</span>
       </div>
-      <h3>JLPT N5 за 6 недель</h3>
-      <p class="sub">От です до сравнений и счётных слов — с мостиком в N4 на последней неделе.</p>
+      <h3>JLPT N5 за 2 месяца</h3>
+      <p class="sub">8 недель спокойного темпа: от です до сравнений и счётных слов, затем мостик в N4 и финальный экзамен.</p>
       <div class="stats">
         <div class="stat"><b>91</b><span>конструкция</span></div>
         <div class="stat"><b>80</b><span>кандзи</span></div>
-        <div class="stat"><b>~450</b><span>слов</span></div>
+        <div class="stat"><b>~500</b><span>слов</span></div>
         <div class="stat"><b>20</b><span>уроков Cure Dolly</span></div>
         <div class="stat"><b>25</b><span>глав Tae Kim</span></div>
       </div>
       <div class="progress-row">
         <div class="progress"><i id="main-progress"></i></div>
-        <span id="main-progress-label">0 / 42 дней</span>
+        <span id="main-progress-label">0 / 56 дней</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <button class="btn primary" id="continue-btn" style="padding:9px 16px;font-size:14px">Продолжить</button>
@@ -773,33 +774,39 @@ const NM = "https://naminori.fun";
 const CURE = "https://kellenok.github.io/cure-script/ru";
 const TAE = "https://vandal.sdf-eu.org/JapaneseGuide";   // русское зеркало гайда Tae Kim
 
-/* Тэ Ким: ключ → [файл страницы, заголовок раздела] */
+/* Тэ Ким: ключ → [файл страницы, заголовок раздела].
+   В WEEKS попадают только разделы, которые реально покрывают грамматику дня;
+   если отдельного раздела у Тэ Кима нет — день остаётся без ссылки tk. */
 const TK = {
-  "copula":["copula","Декларирование равенства （です・だ・じゃない）"],
+  "desu-polite":["polite","「です」 — вежливая связка"],
+  "copula":["copula","Декларирование равенства （だ・じゃない）"],
   "particles":["particles","Введение в частицы （は、も、が）"],
   "particles2":["particles2","Частицы с глаголами （を、に、へ、で）"],
   "particles3":["particles3","Частицы с существительными （と、や、の）"],
-  "question":["question","Вопросительная частица （か）"],
-  "polite":["polite","Вежливая форма и основа глагола （～です、～ます）"],
+  "no-explain":["particles3","Частица の для объяснений （のです・んです）"],
+  "nominalizer":["particles3","の как субстантиватор （номинализация）"],
+  "question":["question","Вопросительная частица （か、вопросительные слова）"],
+  "adgobi":["adgobi","Наречия и концевые частицы （ね、よ）"],
+  "polite":["polite","Вежливая форма （～ます・～ません・～ました・～ませんでした）"],
   "negverb":["negverb","Отрицательные глаголы （ない-форма）"],
   "pastverb":["pastverb","Прошедшее время глаголов （た-форма）"],
   "verbs":["verbs","Основное о глаголах"],
-  "adjectives":["adjectives","Прилагательные （い・な・好き）"],
+  "adjectives":["adjectives","Прилагательные и их спряжение （い・な・好き）"],
   "subclause":["subclause","Придаточные предложения и порядок слов"],
-  "compound":["compound","Сложносочиненные предложения （て-форма、から、ので）"],
-  "enduring":["enduring","Другие использования て-формы （～ている、～てある）"],
-  "potential":["potential","Потенциальная форма"],
+  "compound":["compound","Сложносочиненные предложения （て-форма、から、ので、けど、たり）"],
+  "enduring":["enduring","Другие использования て-формы （～ている、～てある、～ておく）"],
+  "potential":["potential","Потенциальная форма и ことができる"],
   "surunaru":["surunaru","する и なる с частицей に （～になる・～にする）"],
-  "desire":["desire","Выражение желаний （たい・ほしい・ましょう）"],
-  "haveto":["haveto","Долженствование （～てもいい・～てはいけない・～なければ）"],
+  "desire":["desire","Выражение желаний （たい・ほしい・ましょう・ましょうか）"],
+  "haveto":["haveto","Долженствование （～てもいい・～てはいけない・～なければならない）"],
   "quotation":["quotation","Цитирование （と、って）"],
   "favor":["favor","Даем и принимаем （あげる・くれる・もらう）"],
   "requests":["requests","Просьбы и приказы （～ください・～ないでください）"],
   "numbers":["numbers","Числительные и счет"],
-  "genericnoun":["genericnoun","Субстантиваторы （こと、ところ、もの）"],
+  "genericnoun":["genericnoun","Субстантиваторы （こと、ところ、もの／～たことがある）"],
   "certainty":["certainty","Степень уверенности （でしょう、かもしれない）"],
   "amount":["amount","Указание количества （だけ、しか、ばかり、すぎる）"],
-  "compare":["compare","Сравнения （より、の方）"],
+  "compare":["compare","Сравнения и 方 （より、のほうが、～方、～たほうがいい）"],
   "timeaction2":["timeaction2","Временные ограничения （ながら、ばかり）"],
 };
 
@@ -952,85 +959,116 @@ const WEEKS = [
   {theme:"Ядро предложения: です・は・базовые частицы", vocab:"Знакомство, семья, дом",
    videos:[{kind:"youtube", id:"L8q4_kG1X5A", title:"Our Living Room", channel:"にほんごのじかん", level:"с нуля",
      why:"Тур по гостиной: です・は・の, ここ・そこ и предметы дома. Медленная речь с картинками — смотрится без перевода."}, ANIME],
-   kanji:"一 人 二 十 日 月 入 上 中 万 分 大 三 今",
+   kanji:"一 人 二 十 日 月 入 上 中 万",
    days:[
-     {g:["desu","wa-topic"], cd:"1", tk:["copula","particles"]},
-     {g:["o-object","mo-inclusion"], cd:"2", tk:["particles2","particles"]},
-     {g:["ga-subject","no-possessive"], cd:"3", tk:["particles","particles3"]},
+     {g:["desu","wa-topic","mo-inclusion"], cd:"1", tk:["desu-polite","particles"]},
+     {g:["ja-arimasen","ka-question","ne-yo"], tk:["copula","question","adgobi"]},
      {g:["kore-sore-are","kono-sono-ano"], cd:"20"},
-     {g:["koko-soko-asoko","ja-arimasen"], tk:["copula"]},
-     {g:["ka-question","ne-yo"], tk:["question"]},
-     {review:"12 конструкций недели + 14 кандзи + слова недели", test:"Тест: 10 предложений о себе и семье"},
+     {g:["koko-soko-asoko","no-possessive"], tk:["particles3"]},
+     {g:["ga-subject","o-object"], cd:"2", tk:["particles","particles2"]},
+     {review:"Повторение: 12 конструкций недели + 10 кандзи + слова недели"},
+     {review:"Закрепление: 5 фраз о себе и семье вслух", test:"Тест: 10 предложений о себе и семье"},
    ]},
-  {theme:"Частицы места/времени + ます-формы глагола", vocab:"Числа, время, еда, покупки",
+  {theme:"Место, время и вежливые глаголы", vocab:"Числа, время, еда, покупки",
    videos:[{kind:"youtube", id:"1NXDYrCRjnM", title:"Easy Japanese — Shops", channel:"Nihongo-Learning", level:"начальный",
      why:"Магазин: числа, деньги, これをください и ます-формы. Лексика еды и покупок ровно из этой недели."}, ANIME],
-   kanji:"円 女 子 九 八 七 本 下 年 千 出 五 水 土",
+   kanji:"分 大 三 今 円 女 子 九 八 七",
    days:[
+     {g:["ni-time","ni-direction","e-direction"], cd:"8", tk:["particles2"]},
+     {g:["de-place","de-means","kara-made"], tk:["particles2"]},
      {g:["masu","masen"], cd:"4", tk:["polite"]},
-     {g:["ni-time","ni-direction"], cd:"8", tk:["particles2"]},
-     {g:["e-direction","de-place"], tk:["particles2"]},
-     {g:["de-means","kara-made"], tk:["particles2"]},
+     {g:["mashita","masen-deshita"], tk:["polite"]},
      {g:["mashou","masen-ka","mashou-ka"], cd:"17", tk:["desire"]},
      {g:["to-and","ya-etc","nado"], cd:"8b", tk:["particles3"]},
-     {g:["arimasu-imasu","position-words"], review:"Повторение недели + кандзи + слова"},
+     {review:"Повторение: частицы места и времени, ます-формы, числа", test:"Тест: 12 предложений о времени, месте и покупках"},
    ]},
-  {theme:"Прилагательные и желания", vocab:"Описание вещей, хобби, умения",
+  {theme:"Существование и прилагательные", vocab:"Описание вещей, комнаты, хобби",
    videos:[{kind:"youtube", id:"Joe0XXO6pf4", title:"Seika's Favorite Book", channel:"Natural Japanese (NIJ)", level:"с нуля",
      why:"Любимая книга: 好き, い- и な-прилагательные, описание впечатлений. Хобби-лексика и оценка вещей."}, ANIME],
-   kanji:"小 山 生 六 木 気 四 川 何 友 午 行 火 見",
+   kanji:"本 下 年 千 出 五 水 土 小 山",
    days:[
+     {g:["arimasu-imasu","position-words"]},
      {g:["i-adjectives","na-adjectives"], cd:"6", tk:["adjectives"]},
-     {g:["ku-nai","katta","ku-nakatta"], cd:"7", tk:["adjectives"]},
-     {g:["ga-suki","ga-jouzu-heta","sugiru"], tk:["adjectives"]},
-     {g:["tai","ga-hoshii"], cd:"9", tk:["desire"]},
-     {g:["koto-ga-dekiru"], cd:"10", tk:["potential"]},
-     {review:"Закрепление: описание своей комнаты или города (5–7 фраз вслух)"},
-     {review:"Все прилагательные недели + кандзи", test:"Тест: 15 предложений с прилагательными"},
+     {g:["ku-nai","katta"], cd:"7", tk:["adjectives"]},
+     {g:["ku-nakatta","ga-suki"], cd:"7.5", tk:["adjectives"]},
+     {g:["ga-jouzu-heta","sugiru"], tk:["adjectives","amount"]},
+     {review:"Закрепление: опишите комнату или город — 5–7 фраз вслух"},
+     {review:"Все прилагательные недели + кандзи", test:"Тест: 15 предложений с прилагательными и существованием"},
    ]},
-  {theme:"て-форма, просьбы, разрешения", vocab:"Распорядок дня, просьбы",
+  {theme:"Желания, て-форма и просьбы", vocab:"Хобби, умения, распорядок дня",
    videos:[{kind:"youtube", id:"Jh2C7JlWGKU", title:"My Morning Routine", channel:"Nihongo-Learning", level:"с нуля",
      why:"Утренний распорядок: て-форма, 〜ています и 〜てから. Каждый глагол показан действием — легко майнить."}, ANIME],
-   kanji:"外 先 名 父 白 来 百 天 母 北 左 右 毎 半",
+   kanji:"生 六 木 気 四 川 何 友 午 行",
    days:[
+     {g:["tai","ga-hoshii"], cd:"9", tk:["desire"]},
      {g:["te-form"], cd:"5", tk:["compound"]},
      {g:["te-kudasai","naide-kudasai"], cd:"7.5", tk:["requests"]},
-     {g:["te-imasu"], cd:"21", tk:["enduring"]},
-     {g:["temo-ii","te-wa-ikemasen"], tk:["haveto"]},
-     {g:["mae-ni","te-kara"]},
-     {g:["toki","ato-de","nagara"], tk:["timeaction2"]},
-     {review:"Все конструкции недели + кандзи", test:"Тест: просьбы, запреты, планы на день"},
+     {g:["te-imasu","temo-ii"], cd:"21", tk:["enduring","haveto"]},
+     {g:["te-wa-ikemasen","mae-ni","te-kara"], tk:["haveto"]},
+     {review:"Повторение: て-форма, просьбы и запреты — 5 своих просьб вслух"},
+     {review:"Все конструкции недели + кандзи", test:"Тест: просьбы, запреты и планы на день"},
    ]},
-  {theme:"Опыт, причины, изменения состояния", vocab:"Путешествия, причины, погода",
+  {theme:"Опыт, причины и изменения состояния", vocab:"Путешествия, причины, погода",
    videos:[{kind:"youtube", id:"c6SF0o9vDbI", title:"Walking to Asakusa", channel:"Nihongo-Learning", level:"начальный",
      why:"Прогулка по Асакусе: に・へ・で, направления и транспорт. Городская лексика для путешествий."}, ANIME],
-   kanji:"男 国 車 前 金 東 学 後 長 休 時 西 食 書",
+   kanji:"火 見 外 先 名 父 白 来 百 天",
    days:[
      {g:["ta-koto-ga-aru","tari-tari"], tk:["genericnoun","compound"]},
      {g:["ku-naru-ni-naru"], tk:["surunaru"]},
-     {g:["deshou","n-desu"], tk:["certainty","compound"]},
-     {g:["kara-reason","demo","node"], cd:"23", tk:["compound"]},
-     {g:["soshite","dakara","kedo"], tk:["compound"]},
-     {g:["plain-form","nai-form","ta-form"], tk:["negverb","pastverb"]},
+     {g:["deshou","n-desu"], tk:["certainty","no-explain"]},
+     {g:["kara-reason","node","kedo"], tk:["compound"]},
+     {g:["demo","soshite","dakara"], cd:"23"},
+     {review:"Повторение: опыт, причины и изменения — 5 фраз о прошлом"},
      {review:"Все конструкции недели + кандзи", test:"Тест: 20 предложений с причинами и объяснениями"},
    ]},
-  {theme:"Сравнения, счёт, мостик в N4", vocab:"Сравнения, счёт, школа + добор слов",
+  {theme:"Сравнения, количество и обмен", vocab:"Сравнения, счёт, покупки, подарки",
    videos:[{kind:"youtube", id:"qx7BihtQilQ", title:"Japanese School Bag", channel:"にほんごのじかん", level:"с нуля",
      why:"Школьный рюкзак: школьные предметы, счётные суффиксы и сравнение размеров. Мостик к N4."}, ANIME],
-   kanji:"雨 校 高 間 南 話 電 聞 読 語",
+   kanji:"母 北 左 右 毎 半 男 国 車 前",
    days:[
      {g:["yori","ichiban","hou-ga-ii"], cd:"35", tk:["compare"]},
-     {g:["dake","mada","mou","shika-nai"], cd:"33", tk:["amount"]},
+     {g:["dake","shika-nai"], cd:"33", tk:["amount"]},
+     {g:["mada","mou","mada-te-imasen"]},
      {g:["counters","kurai-goro"], cd:"71", tk:["numbers"]},
      {g:["ageru-kureru-morau","issho-ni","amari-nai"], cd:"11", tk:["favor"]},
-     {g:["o-movement","de-cause","zenzen-nai","mada-te-imasen","dareka-nanika","daremo-nanimo"], tk:["particles2","enduring"]},
-     {g:["nakereba-naranai","ni-suru","kata","tsumori","to-iu-quote","relative-clauses","no-nominalization"], tk:["haveto","surunaru","quotation","subclause"]},
-     {final:"Мини-экзамен: все 68 конструкций N5 · все 80 кандзи · чтение 2–3 коротких текстов · рассказ о себе (5–7 предложений)"},
+     {g:["o-movement","de-cause","zenzen-nai"], tk:["particles2"]},
+     {review:"Все конструкции недели + кандзи", test:"Тест: сравнения, счёт и обмен"},
+   ]},
+  {theme:"Мостик в N4: простая форма и время", vocab:"Повседневные истории, планы, привычки",
+   videos:[{...ANIME, why:"Перед N4 — слушаем живую речь: смотрите серию без пауз и отмечайте на слух простую форму, とき и ながら. Незнакомые слова — в майнинг."}],
+   kanji:"金 東 学 後 長 休 時 西 食 書",
+   days:[
+     {g:["plain-form","nai-form","ta-form"], tk:["negverb","pastverb"]},
+     {g:["toki","ato-de","koto-ga-dekiru"], tk:["potential"]},
+     {g:["nagara","tsumori"], tk:["timeaction2"]},
+     {g:["to-iu-quote","relative-clauses"], tk:["quotation","subclause"]},
+     {g:["no-nominalization","kata"], tk:["nominalizer","compare"]},
+     {g:["dareka-nanika","daremo-nanimo"], tk:["question"], review:"Повторение: простые формы, время и придаточные"},
+     {review:"Все конструкции недели + кандзи", test:"Тест: 20 предложений в простой форме"},
+   ]},
+  {theme:"N4-практика: повторение и финальный экзамен", vocab:"Повторение всех тем + добор слов",
+   videos:[{...ANIME, why:"Финальная практика аудирования: серия целиком, второй проход — без субтитров. Сколько реплик понятно без пауз — столько вы и готовы к N4."}],
+   kanji:"雨 校 高 間 南 話 電 聞 読 語",
+   days:[
+     {g:["nakereba-naranai","ni-suru"], tk:["haveto","surunaru"]},
+     {review:"Повторение N5: частицы, ます-формы и прилагательные — пройдите старые тесты на скорость"},
+     {review:"Повторение N5: て-форма, причины и сравнения"},
+     {review:"Чтение: 2–3 коротких текста N5 на сайте, разберите незнакомые слова"},
+     {review:"Говорение: рассказ о себе — 5–7 предложений вслух без подглядывания"},
+     {review:"Разбор ошибок: вернитесь к сложным конструкциям и кандзи"},
+     {final:"Мини-экзамен: 91 конструкция плана (68 N5 + 23 N4) · 80 кандзи · чтение 2–3 коротких текстов · рассказ о себе (5–7 предложений)"},
    ]},
 ];
 
 /* ---------------- render ---------------- */
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const plural = (n, [one, few, many]) => {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+};
 const chip = (lvl) => `<span class="chip lvl" style="--lvl:var(--${lvl.toLowerCase()})">${lvl}</span>`;
 const gLink = slug => {
   const [form, meaning, lvl] = G[slug];
@@ -1084,15 +1122,21 @@ const DAY_META = {};
 let dayKey = 0;
 WEEKS.forEach((week, wi) => {
   const kChars = week.kanji.split(" ");
+  const studyDays = week.days.length - 1;           // последний день недели — тест/экзамен
+  const perDay = Math.floor(kChars.length / studyDays);
+  const extraKj = kChars.length % studyDays;
+  let kjOffset = 0;
   const gCount = week.days.reduce((n, d) => n + (d.g ? d.g.length : 0), 0);
   let dayHtml = "";
   week.days.forEach((day, di) => {
     dayKey += 1;
     const key = "d" + dayKey;
-    const kjSlice = kChars.slice(di * 2, di * 2 + 2);
+    const takeKj = di < studyDays ? perDay + (di < extraKj ? 1 : 0) : 0;
+    const kjSlice = kChars.slice(kjOffset, kjOffset + takeKj);
+    kjOffset += takeKj;
     DAY_META[key] = { day, week, kanji: kjSlice, num: dayKey };
     let badges = [];
-    if (day.g) badges.push(`${day.g.length} конструкций`);
+    if (day.g) badges.push(`${day.g.length} ${plural(day.g.length, ["конструкция", "конструкции", "конструкций"])}`);
     if (day.cd) badges.push("Cure Dolly " + day.cd);
     if (day.tk) badges.push("Tae Kim");
     if (kjSlice.length) badges.push(`${kjSlice.length} кандзи`);
@@ -1119,7 +1163,9 @@ WEEKS.forEach((week, wi) => {
         <span>📚</span><span><b>Слова N5:</b> 10–12 новых · «${esc(week.vocab)}»</span><span class="jp" style="margin-left:auto">↗</span></a>`;
       const testHtml = day.test ? `<div class="test">✅ ${esc(day.test)}</div>` : "";
       const reviewHtml = day.review ? `<div class="day-note">🔁 ${esc(day.review)}</div>` : "";
-      body = `<div class="day-body"><div class="day-main">${gHtml}${kjHtml}</div><div class="side">${srcHtml}${wordsHtml}${reviewHtml}${testHtml}</div></div>`;
+      /* на днях без грамматики повторение уходит в левую колонку — она не пустует */
+      const reviewInMain = !day.g && day.review;
+      body = `<div class="day-body"><div class="day-main">${gHtml}${kjHtml}${reviewInMain ? reviewHtml : ""}</div><div class="side">${srcHtml}${wordsHtml}${reviewInMain ? "" : reviewHtml}${testHtml}</div></div>`;
     }
     const cls = day.final ? " final-day" : (day.review && !day.g ? " review-day" : "");
     dayHtml += `<article class="day${cls}" data-key="${key}" data-num="${dayKey}">
@@ -1163,7 +1209,7 @@ WEEKS.forEach((week, wi) => {
   const section = document.createElement("section");
   section.className = "week" + (wi === 0 ? "" : " closed");
   section.dataset.week = wi;
-  /* каждая неделя — своя полоса «Большой волны»: 6 шапок складываются в одну цельную картину */
+  /* каждая неделя — своя полоса «Большой волны»: 8 частей исходной картинки идут сверху вниз */
   section.style.setProperty("--week-img", `url("week${wi + 1}.jpg")`);
   section.innerHTML = `
     <button class="week-head-btn" data-toggle="${wi}">
@@ -1172,7 +1218,7 @@ WEEKS.forEach((week, wi) => {
         <h3>${esc(week.theme)}</h3>
         <span class="meta">
           <span class="chip">7 дней</span>
-          <span class="chip">${gCount} конструкций</span>
+          <span class="chip">${gCount} ${plural(gCount, ["конструкция", "конструкции", "конструкций"])}</span>
           <span class="chip">${kChars.length} кандзи</span>
           <span class="chip">📚 ${esc(week.vocab)}</span>
         </span>
@@ -1290,8 +1336,8 @@ function refresh() {
   });
   const label = document.getElementById("main-progress-label");
   const bar = document.getElementById("main-progress");
-  label.textContent = `${set.size} / 42 дней`;
-  bar.style.width = (set.size / 42 * 100) + "%";
+  label.textContent = `${set.size} / ${cards.length} дней`;
+  bar.style.width = (set.size / cards.length * 100) + "%";
   const btn = document.getElementById("continue-btn");
   const next = cards.find(c => !set.has(c.dataset.key));
   btn.textContent = next ? "Продолжить: день " + (cards.indexOf(next) + 1) : "План пройден 🎉";
@@ -1355,6 +1401,16 @@ function buildQuiz(key) {
     if (seen.has(q.html)) continue;
     seen.add(q.html);
     qs.push(q);
+  }
+  /* лёгкие дни повторения: добиваем тест до 5 вопросов из общего пула */
+  if (qs.length < target) {
+    const pool = shuffle([...G_ENTRIES]).flatMap(e => [gMeaningQ(e.slug), gFormQ(e.slug)]);
+    for (const q of pool) {
+      if (qs.length >= target) break;
+      if (seen.has(q.html)) continue;
+      seen.add(q.html);
+      qs.push(q);
+    }
   }
   return qs;
 }
@@ -1436,7 +1492,7 @@ function showResult() {
   const hasNext = idx >= 0 && idx < cards.length - 1;
   const num = DAY_META[key].num;
   const title = pass
-    ? (already ? `День ${num} уже был закрыт — тест сдан повторно.` : (hasNext ? `День ${num} закрыт. День ${num + 1} открыт — можно двигаться дальше.` : "План пройден! Все 42 дня закрыты. 🎉"))
+    ? (already ? `День ${num} уже был закрыт — тест сдан повторно.` : (hasNext ? `День ${num} закрыт. День ${num + 1} открыт — можно двигаться дальше.` : `План пройден! Все ${cards.length} дней закрыты. 🎉`))
     : (already ? `Пересдача не сдана, но день ${num} уже закрыт — прогресс не отменяется.` : `Нужно ${need(total)} из ${total}. Разберите ошибки и попробуйте снова — день останется закрытым.`);
   qBody.innerHTML = `
     <div class="quiz-result">
